@@ -402,7 +402,7 @@ function renderDataList(stockList) {
   dataList.innerHTML = '';
 
   const availableItems = stockList.filter(item => {
-    const qty = Number(item.count ?? item.qty ?? item.quantity ?? item.stock ?? 1);
+    const qty = Number(item.stockCount);
     return qty > 0;
   });
 
