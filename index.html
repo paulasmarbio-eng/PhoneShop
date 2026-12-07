@@ -363,23 +363,56 @@
     let items = [];
     let cats = [];
 
+ 
     function getSalesSheetJson() {
-      let url = 'https://script.google.com/macros/s/AKfycbxnVyT_evlaYhAcPZMElI_cAXAtedMp0fVa0IRPp5nScE7sdpmEwJDj2XzsXSV5ew2Xjw/exec?id=' + encodeURIComponent(id);
-      fetch(url)
+         const BASE_URL = 'https://script.google.com/macros/s/AKfycbxnVyT_evlaYhAcPZMElI_cAXAtedMp0fVa0IRPp5nScE7sdpmEwJDj2XzsXSV5ew2Xjw/exec?id=' + encodeURIComponent(id);
+
+    const CACHE_KEY = 'phonezone_sales_data_' + id;
+    const VERSION_KEY = 'phonezone_sales_version_' + id;
+      const cachedRaw = localStorage.getItem(CACHE_KEY);
+      const cachedVersion = localStorage.getItem(VERSION_KEY);
+
+      // 1. Render immediately from localStorage so there is no wait at the counter
+      if (cachedRaw) {
+        try {
+          processSalesSheetData(JSON.parse(cachedRaw));
+        } catch (e) {
+          localStorage.removeItem(CACHE_KEY);
+          localStorage.removeItem(VERSION_KEY);
+        }
+      }
+
+      // 2. Check server data hash; pull full data only when hash differs
+      fetch(BASE_URL + '&metaOnly=1')
         .then(res => res.json())
-        .then(out => processSalesSheetData(out))
-        .catch(err => console.log(err));
+        .then(meta => {
+          if (!cachedRaw || !cachedVersion || String(meta.version) !== String(cachedVersion)) {
+            return fetch(BASE_URL)
+              .then(res => res.json())
+              .then(freshData => {
+                const newVersion = String(freshData.version || meta.version || '');
+                localStorage.setItem(CACHE_KEY, JSON.stringify(freshData));
+                localStorage.setItem(VERSION_KEY, newVersion);
+                processSalesSheetData(freshData);
+              });
+          }
+          $(".loading").hide();
+        })
+        .catch(err => {
+          console.log('Hash check failed, keeping cached data:', err);
+          $(".loading").hide();
+        });
     }
 
     function processSalesSheetData(jsData) {
       checkData();
-      processLocationData(jsData.locations);
-      processCustomersData(jsData.customers);
-      items = jsData.types || [];   
+      processLocationData(jsData.locations || []);
+      processCustomersData(jsData.customers || []);
+      items = jsData.types || [];
       cats = jsData.cat || [];
       renderDataList(items);
       $(".loading").hide();
-    }  
+    }
 
     function processLocationData(jsData) {
       getLocationSelectOptions(jsData);
@@ -397,22 +430,22 @@
       document.getElementById("customerSelect").innerHTML = html;
     }
 
-function renderDataList(stockList) {
-  const dataList = document.getElementById('stockOptions');
-  dataList.innerHTML = '';
+    function renderDataList(stockList) {
+      const dataList = document.getElementById('stockOptions');
+      dataList.innerHTML = '';
 
-  const availableItems = stockList.filter(item => {
-    const qty = Number(item.stockCount);
-    return qty > 0;
-  });
+      const availableItems = stockList.filter(item => {
+        const qty = Number(item.stockCount);
+        return qty > 0;
+      });
 
-  availableItems.forEach(item => {
-    const option = document.createElement('option');
-    option.value = item.type.replace(/&nbsp;/g, ' ');
-    option.innerText = `السعر: $${item.averageCost || 0} (${item.category})`;
-    dataList.appendChild(option);
-  });
-}
+      availableItems.forEach(item => {
+        const option = document.createElement('option');
+        option.value = item.type.replace(/&nbsp;/g, ' ');
+        option.innerText = `السعر: $${item.averageCost || 0} (${item.category})`;
+        dataList.appendChild(option);
+      });
+    }
 
     function processSearch() {
       const searchInput = document.getElementById('itemSearch');
@@ -421,7 +454,7 @@ function renderDataList(stockList) {
 
       const queryLower = String(query.toLowerCase());
 
-      let matchedItem = items.find(item => 
+      let matchedItem = items.find(item =>
         (item.barcode && String(item.barcode).toLowerCase() === queryLower) ||
         (item.id && String(item.id).toLowerCase() === queryLower) ||
         (item.type && String(item.type).toLowerCase() === queryLower)
@@ -430,10 +463,9 @@ function renderDataList(stockList) {
       let price = 0;
 
       if (!matchedItem) {
-         console.log("test122 if 0 " +searchInput);
         let enteredPrice = prompt(`Enter price for custom item "${query}":`, "0");
-        if (enteredPrice === null) return; 
-        
+        if (enteredPrice === null) return;
+
         price = parseFloat(enteredPrice) || 0;
 
         matchedItem = {
@@ -445,19 +477,22 @@ function renderDataList(stockList) {
           category: "Custom"
         };
       } else {
-         console.log("test122 else0" +searchInput);
+        const stockQty = Number(matchedItem.stockCount);
+        if (!isNaN(stockQty) && stockQty <= 0) {
+          swal("نفدت الكمية", `"${matchedItem.type.replace(/&nbsp;/g, ' ')}" غير متوفر في المخزون حالياً`, "warning");
+          searchInput.value = '';
+          return;
+        }
+
         let cat = matchedItem.category ? matchedItem.category.toLowerCase() : "";
-        console.log("test222" +cat);
         if (cat === "maintenance" || cat === "wish" || cat === "fromwish" || cat === "cashtowish") {
-            console.log("test222 in if1" +cat);
           let defaultPrice = matchedItem.averageCost || matchedItem.cost || 0;
           let enteredPrice = prompt(`Enter maintenance charge for "${matchedItem.type}":`, defaultPrice);
-          if (enteredPrice === null) return; 
-          
+          if (enteredPrice === null) return;
+
           price = parseFloat(enteredPrice) || 0;
           matchedItem = { ...matchedItem, averageCost: price, cost: price };
         } else {
-            console.log("test222 in else 1" +cat);
           price = matchedItem.averageCost || matchedItem.cost || 0;
         }
       }
@@ -473,14 +508,14 @@ function renderDataList(stockList) {
 
       let priceVal = item.averageCost || item.cost || 0;
       let initialSubtotal = (parseFloat(priceVal) * 1).toFixed(2);
-      
+
       let cardTemplate = `
         <div class="invoice-card itemInTable">
           <div class="invoice-card-header">
             <span class="barcode-lbl">الكود: ${item.barcode || item.id || 'N/A'}</span>
             <button type="button" class="remove-card-btn" onclick="removeItemCard($(this))">حذف</button>
           </div>
-          
+
           <div class="invoice-row">
             <label>اسم الغرض</label>
             <input type="text" value="${item.type ? item.type.replace(/&nbsp;/g, ' ') : ''}" class="item-name" style="width:65%;" readonly disabled />
@@ -541,7 +576,7 @@ function renderDataList(stockList) {
       card.find('.item-subtotal').text(subtotal.toFixed(2));
 
       let tableRow = $('#invoice tr.itemInTable').eq(index);
-      if(tableRow.length) {
+      if (tableRow.length) {
         tableRow.find('input').eq(0).val(price);
         tableRow.find('input').eq(1).val(qty);
         tableRow.find('.item-subtotal').text(subtotal.toFixed(2));
@@ -585,38 +620,38 @@ function renderDataList(stockList) {
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const oscillator = audioCtx.createOscillator();
         const gainNode = audioCtx.createGain();
-        
+
         oscillator.type = 'sine';
         oscillator.frequency.setValueAtTime(800, audioCtx.currentTime);
         gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
-        
+
         oscillator.connect(gainNode);
         gainNode.connect(audioCtx.destination);
-        
+
         oscillator.start();
         oscillator.stop(audioCtx.currentTime + 0.15);
       } catch (e) {
         console.log("Audio feedback not supported", e);
       }
     }
-    
-      /* Camera Scanner Script */
+
+    /* Camera Scanner Script */
     let html5QrCode = null;
 
     function startScanner() {
       document.getElementById('scannerModal').style.display = 'flex';
       html5QrCode = new Html5Qrcode("reader");
-      const config = { 
-        fps: 10, 
+      const config = {
+        fps: 10,
         qrbox: { width: 250, height: 150 },
         videoConstraints: {
           facingMode: "environment",
           width: { min: 1280, ideal: 1920, max: 3840 },
           height: { min: 720, ideal: 1080, max: 2160 },
-          advanced: [{ focusMode: "continuous" }] 
+          advanced: [{ focusMode: "continuous" }]
         }
       };
-      
+
       html5QrCode.start(
         { facingMode: "environment" },
         config,
@@ -649,19 +684,19 @@ function renderDataList(stockList) {
       }
     }
 
-    $(document).ready(function(){
+    $(document).ready(function () {
       checkData();
       getSalesSheetJson();
 
       const searchInput = document.getElementById('itemSearch');
-      searchInput.addEventListener('keydown', function(event) {
+      searchInput.addEventListener('keydown', function (event) {
         if (event.key === 'Enter') {
           event.preventDefault();
           processSearch();
         }
       });
 
-      searchInput.addEventListener('change', function() {
+      searchInput.addEventListener('change', function () {
         if (this.value.trim() !== '') {
           processSearch();
         }
@@ -672,9 +707,9 @@ function renderDataList(stockList) {
       $("#customerSelect").val([]);
       let valtoHide = a.find(":selected").attr('value');
       $("#customerSelect option").hide();
-      $("#customerSelect option[location='"+valtoHide+"']").show();
+      $("#customerSelect option[location='" + valtoHide + "']").show();
 
-      if($('#location').prop('selectedIndex')==0){
+      if ($('#location').prop('selectedIndex') == 0) {
         $("#customerSelect option").show();
         $("#newLocation").prop('disabled', false).val('');
       } else {
@@ -701,7 +736,7 @@ function renderDataList(stockList) {
       invoiceText = ``;
       let table = document.getElementById("invoice");
       var totalPrice = 0;
-      
+
       for (var i = 1, row; row = table.rows[i]; i++) {
         let rowItem = {
           barcode: row.cells[0].getElementsByTagName("label")[0].innerHTML.replace(/&nbsp;/g, ' '),
@@ -761,7 +796,7 @@ function renderDataList(stockList) {
 
     function geoFindMe(form) {
       $(".save-btn-mobile").prop('disabled', true);
-      
+
       let objToSave = {
         method: 'add',
         e: id,
