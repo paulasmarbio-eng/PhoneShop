@@ -397,16 +397,22 @@
       document.getElementById("customerSelect").innerHTML = html;
     }
 
-    function renderDataList(stockList) {
-      const dataList = document.getElementById('stockOptions');
-      dataList.innerHTML = ''; 
-      stockList.forEach(item => {
-        const option = document.createElement('option');
-        option.value = item.type.replace(/&nbsp;/g, ' '); 
-        option.innerText = `السعر: $${item.averageCost || 0} (${item.category})`;
-        dataList.appendChild(option);
-      });
-    }
+function renderDataList(stockList) {
+  const dataList = document.getElementById('stockOptions');
+  dataList.innerHTML = '';
+
+  const availableItems = stockList.filter(item => {
+    const qty = Number(item.count ?? item.qty ?? item.quantity ?? item.stock ?? 1);
+    return qty > 0;
+  });
+
+  availableItems.forEach(item => {
+    const option = document.createElement('option');
+    option.value = item.type.replace(/&nbsp;/g, ' ');
+    option.innerText = `السعر: $${item.averageCost || 0} (${item.category})`;
+    dataList.appendChild(option);
+  });
+}
 
     function processSearch() {
       const searchInput = document.getElementById('itemSearch');
