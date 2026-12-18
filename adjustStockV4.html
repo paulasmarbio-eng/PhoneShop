@@ -400,15 +400,16 @@
       $(".loading").hide();
     }  
 
-    function populateCategoryDropdown(categories) {
-      let html = `<option value="" disabled selected>-- اضغط لاختيار الفئة --</option>`;
-      for (let i = 0; i < categories.length; i++) {
-        if(categories[i] && categories[i].id) {
-          html += `<option value="${categories[i].id}">${categories[i].id}</option>`;
-        }
-      }
-      document.getElementById("categoryFilterSelect").innerHTML = html;
+  function populateCategoryDropdown(categories) {
+  let html = `<option value="" disabled selected>-- اضغط لاختيار الفئة --</option>`;
+  html += `<option value="ALL">الكل (عرض جميع البضاعة)</option>`;
+  for (let i = 0; i < categories.length; i++) {
+    if (categories[i] && categories[i].id) {
+      html += `<option value="${categories[i].id}">${categories[i].id}</option>`;
     }
+  }
+  document.getElementById("categoryFilterSelect").innerHTML = html;
+}
 
     function processLocationData(jsData) {
       getLocationSelectOptions(jsData);
@@ -429,7 +430,9 @@
     function loadItemsByCategory(selectedCategory) {
       $('#invoiceContainer').empty();
 
-      let filteredItems = items.filter(item => item.category === selectedCategory);
+    let filteredItems = selectedCategory === 'ALL'
+    ? [...items]
+    : items.filter(item => item.category === selectedCategory);
 
       if (filteredItems.length === 0) {
         $('#invoiceContainer').html('<p style="text-align: center; color: #666; padding: 20px;">لا توجد عناصر مطابقة لهذه الفئة.</p>');
