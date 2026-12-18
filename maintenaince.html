@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>الصيانة وتقدير الأسعار - PhoneZone</title>
+
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.2/css/bootstrap.min.css" />
+  <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.4/jquery.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.2/js/bootstrap.min.js"></script>
+
+  <script src="app.js?t=3" defer></script>
+  <link rel="manifest" href="https://raw.githubusercontent.com/paulasmarbio-eng/PhoneShop/refs/heads/main/manifest.json">
+  <link rel="stylesheet" href="style.css?t=44" />
+
+  <style>
+    body {
+      background: #e5ffe5 !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      padding-bottom: 50px;
+    }
+
+    input[type="number"] {
+      direction: ltr;
+      text-align: right;
+    }
+
+    .container-mobile {
+      padding: 10px 15px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .repair-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+      border: 2px solid #c3e6cb;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .repair-card.status-pending { border-color: #f0ad4e; }
+    .repair-card.status-in-progress { border-color: #007bff; }
+    .repair-card.status-waiting-parts { border-color: #fd7e14; background: #fffdf7; }
+    .repair-card.status-ready { border-color: #28a745; background: #f4fff6; }
+    .repair-card.status-delivered { border-color: #6c757d; opacity: 0.92; }
+
+    .repair-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+
+    .repair-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .repair-row label {
+      font-size: 13px;
+      font-weight: bold;
+      color: #444;
+      margin-bottom: 0;
+      min-width: 100px;
+    }
+
+    .repair-row input,
+    .repair-row select,
+    .repair-row textarea {
+      height: 38px;
+      font-size: 14px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      background: #fafafa;
+      flex: 1;
+      box-sizing: border-box;
+    }
+
+    .repair-row textarea {
+      height: 58px;
+      resize: vertical;
+    }
+
+    .rtl-text {
+      direction: rtl;
+      text-align: right;
+      unicode-bidi: plaintext;
+    }
+
+    .edit-banner {
+      background: #fff3cd;
+      border: 1px solid #ffeeba;
+      color: #856404;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .preset-chip {
+      border: 1px solid #28a745;
+      background: #f4fff6;
+      color: #1e7e34;
+      border-radius: 20px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .preset-chip.active {
+      background: #28a745;
+      color: #fff;
+    }
+
+    .part-line {
+      background: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .part-line-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .part-line-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      align-items: center;
+    }
+
+    .part-line-controls input[type="number"] {
+      width: 74px;
+      height: 32px;
+      padding: 2px 6px;
+      font-size: 12px;
+    }
+
+    .badge-stock {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-weight: bold;
+    }
+
+    .badge-in-stock { background: #d4edda; color: #155724; }
+    .badge-ondemand { background: #fff3cd; color: #856404; }
+
+    .summary-box {
+      background: #e8f5e9;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .metric-tile {
+      background: #f8f9fa;
+      border: 1px solid #e2e6ea;
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .metric-tile .val {
+      font-size: 15px;
+      font-weight: bold;
+      color: #007bff;
+    }
+
+    .metric-tile .lbl {
+      font-size: 11px;
+      color: #666;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .save-btn-mobile {
+      flex: 1;
+      height: 48px;
+      font-size: 16px;
+      font-weight: bold;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .wa-btn-mobile {
+      height: 48px;
+      padding: 0 14px;
+      font-size: 15px;
+      font-weight: bold;
+      background-color: #25d366;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .status-badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-weight: bold;
+      background: #eee;
+      color: #333;
+    }
+
+    .device-hint {
+      font-size: 12px;
+      color: #0056b3;
+      background: #eef6ff;
+      border-radius: 6px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+
+<body dir="rtl" class="body">
+  <div class="loading"><div class="loader"></div></div>
+  <div id="fakeBox"><div id="navbar"></div></div>
+
+  <div class="container-mobile">
+    <h2 class="header" style="text-align: center; font-weight: bold; margin-top: 12px;">
+      الصيانة وتقدير الأسعار
+    </h2>
+
+    <div id="editModeBanner" class="edit-banner">
+      <span id="editModeLabel">وضع التعديل</span>
+      <button type="button" class="btn btn-xs btn-default" onclick="cancelEditMode()">إلغاء التعديل</button>
+    </div>
+
+    <form id="repairForm" onsubmit="event.preventDefault(); handleSaveRepair();">
+      <div class="repair-card status-pending">
+        <div class="repair-card-header">
+          <span id="formCardTitle">بطاقة صيانة وتقدير جديدة</span>
+          <span id="previewTicketId" style="color: #007bff; font-size: 12px;"></span>
+        </div>
+
+        <div class="repair-row">
+          <label>عميل سابق</label>
+          <select id="repCustomerSelect" onchange="selectExistingCustomer($(this))">
+            <option value="">-- اختر عميلاً أو اكتب جديداً --</option>
+          </select>
+        </div>
+
+        <div class="repair-row">
+          <label>اسم العميل</label>
+          <input type="text" id="repCustomerName" class="rtl-text" placeholder="اسم الزبون" required />
+        </div>
+
+        <div class="repair-row">
+          <label>رقم الهاتف</label>
+          <input type="tel" id="repCustomerPhone" class="rtl-text" placeholder="70xxxxxx أو 03xxxxxx" required />
+        </div>
+
+        <div class="repair-row">
+          <label>المنطقة</label>
+          <select id="repLocation">
+            <option value="">غير محدد</option>
+          </select>
+        </div>
+
+        <div class="repair-row">
+          <label>نوع الجهاز</label>
+          <select id="repDeviceType" onchange="onDeviceTypeOrModelChange()"></select>
+        </div>
+
+        <div class="repair-row">
+          <label>موديل الجهاز</label>
+          <input
+            type="text"
+            id="repDeviceModel"
+            list="modelSuggestions"
+            class="rtl-text"
+            placeholder="اختر أو اكتب موديل الجهاز..."
+            oninput="onDeviceTypeOrModelChange()"
+            required
+          />
+          <datalist id="modelSuggestions"></datalist>
+        </div>
+
+        <div id="deviceTierHint" class="device-hint"></div>
+
+        <div class="repair-row">
+          <label>العطل / الملاحظات</label>
+          <textarea id="repIssue" class="rtl-text" placeholder="وصف العطل أو فحص البورد..."></textarea>
+        </div>
+
+        <div class="repair-row">
+          <label>الحالة</label>
+          <select id="repStatus">
+            <option value="Pending" selected>قيد الانتظار (Pending)</option>
+            <option value="In Progress">قيد العمل (In Progress)</option>
+            <option value="Waiting for Parts">بانتظار قطعة (Waiting for Parts)</option>
+            <option value="Ready">جاهز للتسليم (Ready)</option>
+            <option value="Delivered">تم التسليم (Delivered)</option>
+          </select>
+        </div>
+
+        <div class="repair-row">
+          <label>الصندوق</label>
+          <select id="repCashBox">
+            <option value="CashDrawer" selected>CashDrawer</option>
+            <option value="Wish">Wish</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="repair-card">
+        <div class="repair-card-header">
+          <span>مجموعات الصيانة الجاهزة وقطع الغيار</span>
+          <span style="font-size: 12px; color: #28a745;">متوافق + طلب خاص</span>
+        </div>
+
+        <div style="font-size: 12px; font-weight: bold; color: #555; margin-bottom: 6px;">
+          اختر مجموعة جاهزة:
+        </div>
+        <div id="presetChipsContainer" class="preset-chips"></div>
+
+        <div class="repair-row">
+          <label>أجور العمل ($)</label>
+          <input type="number" step="any" id="repLaborPrice" value="0" />
+        </div>
+
+        <div class="repair-row">
+          <label>تكلفة العمل ($)</label>
+          <input type="number" step="any" id="repLaborCost" value="0" />
+        </div>
+
+        <div class="repair-row">
+          <label>إضافة قطعة</label>
+          <input type="text" id="partSearchInput" list="sparePartsList" class="rtl-text" placeholder="اختر قطعة أو اكتب اسم قطعة..." />
+          <datalist id="sparePartsList"></datalist>
+          <button type="button" class="btn btn-sm btn-success" onclick="addPartFromSearch(true)">+ بالمخزون</button>
+          <button type="button" class="btn btn-sm btn-warning" onclick="addPartFromSearch(false)">+ طلب خاص</button>
+        </div>
+
+        <div id="selectedPartsContainer"></div>
+      </div>
+
+      <div class="summary-box">
+        <div style="display: flex; justify-content: space-around; font-size: 13px; color: #444;">
+          <span>تكلفة القطع والعمل: <strong id="estCostDisplay">0.00</strong> $</span>
+          <span>الربح التقديري: <strong id="estProfitDisplay" style="color: #007bff;">0.00</strong> $</span>
+        </div>
+        <h4 style="margin: 8px 0 4px; color: #28a745; font-weight: bold;">
+          التقدير الإجمالي للزبون: <span id="estPriceDisplay">0.00</span> $
+        </h4>
+        <div style="font-size: 12px; color: #666;">
+          بالليرة: <span id="estLiraDisplay">0</span> L.L.
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="submit" id="saveRepairBtn" class="save-btn-mobile">حفظ بطاقة الصيانة</button>
+        <button type="button" class="wa-btn-mobile" onclick="sendEstimateWhatsApp()">💬 تسعيرة</button>
+      </div>
+    </form>
+
+    <div class="repair-card" style="margin-top: 18px;">
+      <div class="repair-card-header">
+        <span>مؤشرات الصيانة</span>
+        <span id="metricsSourceBadge" style="font-size: 11px; color: #666;">مباشر</span>
+      </div>
+      <div class="metrics-grid" id="metricsGrid"></div>
+    </div>
+
+    <h3 style="font-weight: bold; margin-top: 16px;">بطاقات الصيانة المتابعة</h3>
+    <div id="ticketsContainer"></div>
+  </div>
+
+  <script>
+    const DEFAULT_DEVICE_TYPES = [
+      'iPhone',
+      'Samsung',
+      'Xiaomi / Redmi',
+      'Android Other',
+      'iPad / Tablet'
+    ];
+
+    const FALLBACK_MODELS = [
+      { id: 'IP13', type: 'iPhone', model: 'iPhone 13', aliases: ['13', 'a2633'], laborMultiplier: 1.0 },
+      { id: 'IP15P', type: 'iPhone', model: 'iPhone 15 Pro', aliases: ['15 pro', 'a2848'], laborMultiplier: 1.25 },
+      { id: 'SAM-A55', type: 'Samsung', model: 'Galaxy A55', aliases: ['a55', 'sm-a556'], laborMultiplier: 1.0 },
+      { id: 'SAM-S24U', type: 'Samsung', model: 'Galaxy S24 Ultra', aliases: ['s24 ultra', 's928'], laborMultiplier: 1.25 },
+      { id: 'XIA-RN13', type: 'Xiaomi / Redmi', model: 'Redmi Note 13', aliases: ['note 13'], laborMultiplier: 1.0 },
+      { id: 'TAB-S10L', type: 'iPad / Tablet', model: 'Galaxy Tab S10 Lite', aliases: ['tab s10', 's10 lite'], laborMultiplier: 1.2 }
+    ];
+
+    const FALLBACK_PRESETS = [
+      { id: 'PRS-SCR', name: 'تبديل شاشة', category: 'screen', laborCost: 5, laborFee: 15, estMinutes: 30 },
+      { id: 'PRS-BAT', name: 'تبديل بطارية', category: 'battery', laborCost: 3, laborFee: 10, estMinutes: 20 },
+      { id: 'PRS-CHG', name: 'مدخل شحن', category: 'charging', laborCost: 4, laborFee: 12, estMinutes: 25 },
+      { id: 'PRS-REB', name: 'صيانة بورد / Reballing', category: 'board', laborCost: 15, laborFee: 40, estMinutes: 90 },
+      { id: 'PRS-GLS', name: 'حماية + تنظيف', category: 'glass', laborCost: 1, laborFee: 5, estMinutes: 10 }
+    ];
+
+    let items = [];
+    let cats = [];
+    let locationsList = [];
+    let customersList = [];
+    let deviceModels = FALLBACK_MODELS.slice();
+    let partCompatibility = [];
+    let repairPresets = FALLBACK_PRESETS.slice();
+    let tickets = [];
+    let backendMetrics = null;
+
+    let activePresetIds = [];
+    let selectedParts = [];
+    let editingTicketId = null;
+
+    const a2e = s => String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+
+    function normalizePhoneDigits_(p) {
+      return a2e(String(p || '')).replace(/\D/g, '').replace(/^961/, '').replace(/^0+/, '');
+    }
+
+    function isExistingCustomer_(name, phone) {
+      const nameLower = String(name || '').trim().toLowerCase();
+      const phoneDigits = normalizePhoneDigits_(phone);
+
+      return (customersList || []).some(c => {
+        const cName = String((c && c.name) || '').trim().toLowerCase();
+        const cPhone = normalizePhoneDigits_(c && c.phone);
+        return (nameLower && cName === nameLower) && (phoneDigits && cPhone && cPhone === phoneDigits);
+      });
+    }
+
+    function getStockQty(part) {
+      if (!part) return 0;
+      if (part.stockCount !== undefined && part.stockCount !== null) return Number(part.stockCount) || 0;
+      if (part.count !== undefined && part.count !== null) return Number(part.count) || 0;
+      return 0;
+    }
+
+    function generateTicketId() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `R-${now.getFullYear().toString().slice(-2)}${pad(now.getMonth()+1)}${pad(now.getDate())}-${Math.floor(100 + Math.random()*900)}`;
+    }
+
+    function getSalesSheetJson() {
+      const BASE_URL = 'https://script.google.com/macros/s/AKfycbxnVyT_evlaYhAcPZMElI_cAXAtedMp0fVa0IRPp5nScE7sdpmEwJDj2XzsXSV5ew2Xjw/exec?id=' + encodeURIComponent(id);
+      const CACHE_KEY = 'phonezone_sales_data_' + id;
+      const VERSION_KEY = 'phonezone_sales_version_' + id;
+      const cachedRaw = localStorage.getItem(CACHE_KEY);
+      const cachedVersion = localStorage.getItem(VERSION_KEY);
+
+     /* if (cachedRaw) {
+        try {
+          processMaintenanceSheetData(JSON.parse(cachedRaw));
+        } catch (e) {
+          localStorage.removeItem(CACHE_KEY);
+          localStorage.removeItem(VERSION_KEY);
+        }
+      }*/
+
+      fetch(BASE_URL + '&metaOnly=1')
+        .then(res => res.json())
+        .then(meta => {
+       //   if (!cachedRaw || !cachedVersion || String(meta.version) !== String(cachedVersion)) {
+            return fetch(BASE_URL)
+              .then(res => res.json())
+              .then(freshData => {
+                const newVersion = String(freshData.version || meta.version || '');
+                localStorage.setItem(CACHE_KEY, JSON.stringify(freshData));
+                localStorage.setItem(VERSION_KEY, newVersion);
+                processMaintenanceSheetData(freshData);
+              });
+       //  }
+          $(".loading").hide();
+        })
+        .catch(err => {
+          console.log('Hash check failed, keeping cached data:', err);
+          $(".loading").hide();
+        });
+    }
+
+    function renderLocationsAndCustomers() {
+      const locSel = document.getElementById('repLocation');
+      if (locSel) {
+        const curLoc = locSel.value;
+        let html = `<option value="">غير محدد</option>`;
+        (locationsList || []).forEach(l => {
+          if (l && l.name) {
+            html += `<option value="${l.name}">${l.name}</option>`;
+          }
+        });
+        locSel.innerHTML = html;
+        if (curLoc) locSel.value = curLoc;
+      }
+
+      const custSel = document.getElementById('repCustomerSelect');
+      if (custSel) {
+        let html = `<option value="">-- اختر عميلاً أو اكتب جديداً --</option>`;
+        (customersList || []).forEach(c => {
+          if (c && c.name) {
+            html += `<option phone="${c.phone || ''}" location="${c.location || ''}" value="${c.name}">${c.name}</option>`;
+          }
+        });
+        custSel.innerHTML = html;
+      }
+    }
+
+    function selectExistingCustomer($el) {
+      const opt = $el.find(':selected');
+      const name = opt.attr('value') || '';
+      if (!name) return;
+      $('#repCustomerName').val(name);
+      if (opt.attr('phone')) $('#repCustomerPhone').val(opt.attr('phone'));
+      if (opt.attr('location')) $('#repLocation').val(opt.attr('location'));
+    }
+
+    function renderDeviceTypeOptions(selectedValue) {
+      const selectEl = document.getElementById('repDeviceType');
+      if (!selectEl) return;
+
+      const currentVal = selectedValue || selectEl.value || 'iPhone';
+      const sheetTypes = (deviceModels || [])
+        .map(d => String(d.type || '').trim())
+        .filter(Boolean);
+
+      const mergedTypes = Array.from(new Set([...DEFAULT_DEVICE_TYPES, ...sheetTypes]));
+      selectEl.innerHTML = '';
+
+      mergedTypes.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t;
+        opt.textContent = t;
+        if (t.toLowerCase() === String(currentVal).toLowerCase()) {
+          opt.selected = true;
+        }
+        selectEl.appendChild(opt);
+      });
+    }
+
+    function processMaintenanceSheetData(jsData) {
+      if (typeof checkData === 'function') checkData();
+      items = Array.isArray(jsData.types) ? jsData.types : [];
+      cats = Array.isArray(jsData.cat) ? jsData.cat : [];
+      locationsList = Array.isArray(jsData.locations) ? jsData.locations : [];
+      customersList = Array.isArray(jsData.customers) ? jsData.customers : [];
+
+      if (Array.isArray(jsData.deviceModels) && jsData.deviceModels.length > 0) {
+        deviceModels = jsData.deviceModels;
+      }
+      if (Array.isArray(jsData.partCompatibility) && jsData.partCompatibility.length > 0) {
+        partCompatibility = jsData.partCompatibility;
+      }
+      if (Array.isArray(jsData.repairPresets) && jsData.repairPresets.length > 0) {
+        repairPresets = jsData.repairPresets;
+      }
+      if (Array.isArray(jsData.repairs)) {
+        tickets = jsData.repairs;
+      }
+      if (jsData.repairMetrics && typeof jsData.repairMetrics === 'object') {
+        backendMetrics = jsData.repairMetrics;
+      }
+
+      renderLocationsAndCustomers();
+      renderDeviceTypeOptions($('#repDeviceType').val());
+      renderPartsDatalist();
+      renderPresetChips();
+      onDeviceTypeOrModelChange();
+      renderTickets();
+      renderMetrics();
+      $(".loading").hide();
+    }
+
+    function resolveMatchedDevice() {
+      const type = String($('#repDeviceType').val() || '').trim().toLowerCase();
+      const rawModel = ($('#repDeviceModel').val() || '').trim().toLowerCase();
+      if (!rawModel) return null;
+
+      return deviceModels.find(d =>
+        d.model.toLowerCase() === rawModel ||
+        d.model.toLowerCase().includes(rawModel) ||
+        (d.aliases || []).some(a => a.toLowerCase() === rawModel)
+      ) || { id: '', type: $('#repDeviceType').val(), model: $('#repDeviceModel').val().trim(), aliases: [], laborMultiplier: 1 };
+    }
+
+    function getModelComplexityMultiplier() {
+      const matched = resolveMatchedDevice();
+      const type = $('#repDeviceType').val();
+      const model = ($('#repDeviceModel').val() || '').toLowerCase();
+
+      if (matched && matched.laborMultiplier && Number(matched.laborMultiplier) !== 1) {
+        return { mult: Number(matched.laborMultiplier), note: `معامل أجور عمل ${matched.laborMultiplier}x (${matched.model})` };
+      }
+      if (/pro|ultra|max|fold|flip|s2[3-5]|iphone\s*1[4-6]/.test(model)) {
+        return { mult: 1.25, note: 'معامل أجور عمل 1.25x (موديل متقدم)' };
+      }
+      if (type === 'iPad / Tablet') {
+        return { mult: 1.2, note: 'معامل أجور عمل 1.20x (جهاز لوحي)' };
+      }
+      return { mult: 1.0, note: 'تسعير قياسي' };
+    }
+
+    function updateModelSuggestions() {
+      const type = String($('#repDeviceType').val() || '').trim().toLowerCase();
+      const matches = deviceModels.filter(d =>
+        !d.type || String(d.type).trim().toLowerCase() === type
+      );
+      const dl = document.getElementById('modelSuggestions');
+      dl.innerHTML = '';
+      matches.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.model;
+        dl.appendChild(opt);
+      });
+    }
+
+    function onDeviceTypeOrModelChange() {
+      updateModelSuggestions();
+      recomputeLaborFromPresets();
+      const matched = resolveMatchedDevice();
+      const info = getModelComplexityMultiplier();
+      const type = $('#repDeviceType').val();
+      const modelLabel = matched && matched.model ? matched.model : 'غير محدد';
+      const idTag = matched && matched.id ? ` [${matched.id}]` : '';
+      $('#deviceTierHint').text(`الجهاز: ${type} — ${modelLabel}${idTag} | ${info.note}`);
+      recalculateEstimate();
+    }
+
+    function recomputeLaborFromPresets() {
+      const { mult } = getModelComplexityMultiplier();
+      let baseFee = 0;
+      let baseCost = 0;
+
+      activePresetIds.forEach(pid => {
+        const p = repairPresets.find(x => x.id === pid);
+        if (p) {
+          baseFee += (parseFloat(p.laborFee) || 0) * mult;
+          baseCost += (parseFloat(p.laborCost) || 0);
+        }
+      });
+
+      $('#repLaborPrice').val(baseFee.toFixed(2));
+      $('#repLaborCost').val(baseCost.toFixed(2));
+    }
+
+    function findCompatiblePartForPreset(category) {
+      const dev = resolveMatchedDevice();
+      if (!dev || !dev.id) return null;
+
+      const link = partCompatibility.find(c =>
+        c.repairCategory === category && (c.modelIds || []).includes(dev.id)
+      );
+      if (!link) return null;
+
+      return items.find(inv => String(inv.barcode).trim() === link.barcode) || null;
+    }
+
+    function renderPresetChips() {
+      const container = $('#presetChipsContainer').empty();
+      repairPresets.forEach(p => {
+        const active = activePresetIds.includes(p.id);
+        const chip = $(`
+          <button type="button" class="preset-chip ${active ? 'active' : ''}">
+            ${p.name} ($${Number(p.laborFee || 0).toFixed(0)})
+          </button>
+        `);
+        chip.on('click', () => {
+          const idx = activePresetIds.indexOf(p.id);
+          if (idx === -1) {
+            activePresetIds.push(p.id);
+            const compatPart = findCompatiblePartForPreset(p.category);
+            if (compatPart) {
+              const stockVal = getStockQty(compatPart);
+              addPartObject({
+                barcode: compatPart.barcode,
+                name: String(compatPart.type || '').replace(/&nbsp;/g, ' '),
+                qty: 1,
+                unitCost: parseFloat(compatPart.cost) || 0,
+                unitPrice: parseFloat(compatPart.averageCost) || 0,
+                inStock: stockVal > 0
+              });
+            }
+          } else {
+            activePresetIds.splice(idx, 1);
+          }
+          recomputeLaborFromPresets();
+          renderPresetChips();
+          renderSelectedParts();
+          recalculateEstimate();
+        });
+        container.append(chip);
+      });
+    }
+
+    function renderPartsDatalist() {
+      const dl = document.getElementById('sparePartsList');
+      dl.innerHTML = '';
+      items.forEach(part => {
+        if(part.category=="Maintenance"){
+         
+        const opt = document.createElement('option');
+        opt.value = String(part.type || '').replace(/&nbsp;/g, ' ');
+        const cnt = getStockQty(part);
+        opt.innerText = `مبيع: $${part.averageCost || 0} | تكلفة: $${part.cost || 0} | مخزون: ${cnt}`;
+        dl.appendChild(opt);
+         
+        }
+      });
+    }
+
+   function addPartObject(partObj) {
+  const useStock = Boolean(partObj.inStock);
+  const existing = selectedParts.find(x =>
+    x.barcode === partObj.barcode &&
+    x.name === partObj.name &&
+    Boolean(x.inStock) === useStock
+  );
+  if (existing) {
+    existing.qty += (parseFloat(partObj.qty) || 1);
+  } else {
+    selectedParts.push({
+      barcode: partObj.barcode || 'CUSTOM',
+      name: partObj.name,
+      qty: parseFloat(partObj.qty) || 1,
+      unitCost: parseFloat(partObj.unitCost) || 0,
+      unitPrice: parseFloat(partObj.unitPrice) || 0,
+      inStock: useStock,
+      supplier: useStock ? '' : String(partObj.supplier || '')
+    });
+  }
+}
+
+    function addPartFromSearch(preferStock) {
+  const q = $('#partSearchInput').val().trim();
+  if (!q) return;
+  const qLower = q.toLowerCase();
+
+  const matched = items.find(p =>
+    (p.barcode && String(p.barcode).toLowerCase() === qLower) ||
+    (p.type && String(p.type).replace(/&nbsp;/g, ' ').toLowerCase() === qLower)
+  );
+
+  // If user clicked "+ بالمخزون" (preferStock === true), treat as in-stock / from storage
+  // If user clicked "+ طلب خاص" (preferStock === false), treat as special order / out of stock
+  const isFromStorage = Boolean(preferStock);
+
+  addPartObject({
+    barcode: matched ? matched.barcode : (isFromStorage ? 'STOCK' : 'ON-DEMAND'),
+    name: matched ? String(matched.type || '').replace(/&nbsp;/g, ' ') : q,
+    qty: 1,
+    unitCost: matched ? (parseFloat(matched.cost) || 0) : 0,
+    unitPrice: matched ? (parseFloat(matched.averageCost) || 0) : 0,
+    inStock: isFromStorage,
+    supplier: ''
+  });
+
+  $('#partSearchInput').val('');
+  renderSelectedParts();
+  recalculateEstimate();
+}
+
+    function renderSelectedParts() {
+  const container = $('#selectedPartsContainer').empty();
+  selectedParts.forEach((p, idx) => {
+    const badge = p.inStock
+      ? '<span class="badge-stock badge-in-stock">من المخزون</span>'
+      : '<span class="badge-stock badge-ondemand">طلب خاص / غير مخزن</span>';
+
+   const supplierHtml = !p.inStock
+  ? `
+    <div class="part-line-controls" style="margin-top: 6px;">
+      <span>المورد:</span>
+      <input
+        type="text"
+        class="rtl-text"
+        style="flex: 1; height: 32px; padding: 2px 8px; font-size: 12px;"
+        placeholder="اسم المورد أو المحل..."
+        value="${String(p.supplier || '').replace(/"/g, '&quot;')}"
+        oninput="updatePartSupplier(${idx}, this.value)"
+      />
+    </div>
+  `
+  : '';
+
+    const row = $(`
+      <div class="part-line">
+        <div class="part-line-top">
+          <div><strong>${p.name}</strong> ${badge}</div>
+          <button type="button" class="btn btn-xs btn-danger" onclick="removePart(${idx})">✕</button>
+        </div>
+        <div class="part-line-controls">
+          <span>كمية:</span>
+          <input type="number" step="any" min="0" value="${p.qty}" onchange="updatePartField(${idx}, 'qty', this.value)" />
+          <span>تكلفة:</span>
+          <input type="number" step="any" min="0" value="${p.unitCost}" onchange="updatePartField(${idx}, 'unitCost', this.value)" />
+          <span>سعر:</span>
+          <input type="number" step="any" min="0" value="${p.unitPrice}" onchange="updatePartField(${idx}, 'unitPrice', this.value)" />
+        </div>
+        ${supplierHtml}
+      </div>
+    `);
+    container.append(row);
+  });
+}
+
+function updatePartSupplier(idx, val) {
+  if (!selectedParts[idx]) return;
+  selectedParts[idx].supplier = String(val || '');
+}
+
+    function updatePartField(idx, field, val) {
+      selectedParts[idx][field] = parseFloat(val) || 0;
+      recalculateEstimate();
+    }
+
+    function removePart(idx) {
+      selectedParts.splice(idx, 1);
+      renderSelectedParts();
+      recalculateEstimate();
+    }
+
+    function recalculateEstimate() {
+      const laborPrice = parseFloat($('#repLaborPrice').val()) || 0;
+      const laborCost = parseFloat($('#repLaborCost').val()) || 0;
+      const partsPrice = selectedParts.reduce((s, p) => s + ((parseFloat(p.unitPrice) || 0) * (parseFloat(p.qty) || 0)), 0);
+      const partsCost = selectedParts.reduce((s, p) => s + ((parseFloat(p.unitCost) || 0) * (parseFloat(p.qty) || 0)), 0);
+
+      const totalPrice = laborPrice + partsPrice;
+      const totalCost = laborCost + partsCost;
+      const profit = totalPrice - totalCost;
+
+      $('#estCostDisplay').text(totalCost.toFixed(2));
+      $('#estPriceDisplay').text(totalPrice.toFixed(2));
+      $('#estProfitDisplay').text(profit.toFixed(2));
+      $('#estLiraDisplay').text((totalPrice * 90000).toLocaleString());
+
+      return { laborPrice, laborCost, partsPrice, partsCost, totalPrice, totalCost, profit };
+    }
+
+    $(document).on('input change', '#repLaborPrice, #repLaborCost', recalculateEstimate);
+
+    function startEditTicket(ticketId) {
+      const t = tickets.find(x => x.ticketId === ticketId);
+      if (!t) return;
+
+      editingTicketId = t.ticketId;
+      $('#editModeBanner').css('display', 'flex');
+      $('#editModeLabel').text(`تعديل البطاقة: ${t.ticketId}`);
+      $('#formCardTitle').text(`تعديل بطاقة الصيانة (${t.ticketId})`);
+      $('#previewTicketId').text(t.ticketId);
+      $('#saveRepairBtn').text('حفظ التعديلات على البطاقة');
+
+      $('#repCustomerSelect').val('');
+      $('#repCustomerName').val(t.customerName || '');
+      $('#repCustomerPhone').val(t.customerPhone || '');
+      $('#repLocation').val(t.location || '');
+      renderDeviceTypeOptions(t.deviceType || 'iPhone');
+      $('#repDeviceModel').val(t.deviceModel || '');
+      $('#repIssue').val(t.issue || '');
+      $('#repStatus').val(t.status || 'Pending');
+      $('#repCashBox').val(t.cashBox || 'CashDrawer');
+
+      activePresetIds = Array.isArray(t.presetsUsed) ? t.presetsUsed.slice() : [];
+      selectedParts = Array.isArray(t.partsUsed) ? JSON.parse(JSON.stringify(t.partsUsed)) : [];
+
+      updateModelSuggestions();
+      const matched = resolveMatchedDevice();
+      const info = getModelComplexityMultiplier();
+      $('#deviceTierHint').text(`الجهاز: ${$('#repDeviceType').val()} — ${t.deviceModel || 'غير محدد'}${matched && matched.id ? ' [' + matched.id + ']' : ''} | ${info.note}`);
+
+      $('#repLaborPrice').val((parseFloat(t.laborPrice) || 0).toFixed(2));
+      $('#repLaborCost').val((parseFloat(t.laborCost) || 0).toFixed(2));
+
+      renderPresetChips();
+      renderSelectedParts();
+      recalculateEstimate();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEditMode() {
+      editingTicketId = null;
+      $('#editModeBanner').hide();
+      $('#formCardTitle').text('بطاقة صيانة وتقدير جديدة');
+      $('#saveRepairBtn').text('حفظ بطاقة الصيانة');
+      resetForm();
+    }
+
+    function buildWhatsAppMessage(t) {
+      const partsLine = (t.partsUsed || []).length
+        ? t.partsUsed.map(p => `- ${p.name} (x${p.qty})${p.inStock ? '' : ' [طلب خاص]'}: $${(p.qty * p.unitPrice).toFixed(2)}`).join('\n')
+        : '- بدون قطع إضافية';
+
+      return [
+        `بطاقة صيانة: ${t.ticketId}`,
+        `الجهاز: ${t.deviceType} - ${t.deviceModel}`,
+        `الحالة: ${t.status}`,
+        `أجور العمل: $${Number(t.laborPrice || 0).toFixed(2)}`,
+        `القطع:\n${partsLine}`,
+        `التقدير الإجمالي: $${Number(t.estTotal || 0).toFixed(2)}`
+      ].join('\n');
+    }
+
+    function sendEstimateWhatsApp() {
+      const rawPhone = a2e($('#repCustomerPhone').val()).replace(/\D/g, '');
+      if (!rawPhone) {
+        swal("تنبيه", "أدخل رقم هاتف العميل أولاً", "warning");
+        return;
+      }
+      const wNumber = rawPhone.startsWith('961') ? rawPhone : ('961' + rawPhone.replace(/^0+/, ''));
+      const totals = recalculateEstimate();
+      const draft = {
+        ticketId: $('#previewTicketId').text(),
+        deviceType: $('#repDeviceType').val(),
+        deviceModel: $('#repDeviceModel').val() || '-',
+        status: $('#repStatus').val(),
+        laborPrice: totals.laborPrice,
+        partsUsed: selectedParts,
+        estTotal: totals.totalPrice
+      };
+      window.open(`https://wa.me/${wNumber}?text=${encodeURIComponent(buildWhatsAppMessage(draft))}`, '_blank');
+    }
+
+    function handleSaveRepair() {
+      $('#saveRepairBtn').prop('disabled', true);
+      const isEdit = Boolean(editingTicketId);
+      const existing = isEdit ? tickets.find(t => t.ticketId === editingTicketId) : null;
+      const totals = recalculateEstimate();
+      const status = $('#repStatus').val();
+      const nowIso = new Date().toISOString();
+      const matchedDev = resolveMatchedDevice();
+      const cleanName = $('#repCustomerName').val().trim();
+      const cleanPhone = a2e($('#repCustomerPhone').val()).trim();
+      const cleanLoc = $('#repLocation').val() || '';
+      const cleanVan = typeof user !== 'undefined' ? user : 'van1';
+      const isNewCustomer = Boolean(cleanName || cleanPhone) && !isExistingCustomer_(cleanName, cleanPhone);
+
+      const ticketRecord = {
+        ticketId: isEdit ? editingTicketId : ($('#previewTicketId').text() || generateTicketId()),
+        createdAt: (existing && existing.createdAt) || nowIso,
+        updatedAt: nowIso,
+        startedAt: (existing && existing.startedAt) || (status === 'In Progress' ? nowIso : ''),
+        partsWaitAt: (existing && existing.partsWaitAt) || (status === 'Waiting for Parts' ? nowIso : ''),
+        readyAt: (existing && existing.readyAt) || (status === 'Ready' ? nowIso : ''),
+        deliveredAt: (existing && existing.deliveredAt) || (status === 'Delivered' ? nowIso : ''),
+        revisionCount: isEdit ? ((Number(existing && existing.revisionCount) || 0) + 1) : 0,
+        customerName: cleanName,
+        customerPhone: cleanPhone,
+        location: cleanLoc,
+        vanNumber: cleanVan,
+        isNewCustomer: isNewCustomer,
+        deviceType: $('#repDeviceType').val(),
+        deviceModel: $('#repDeviceModel').val().trim(),
+        modelId: matchedDev ? matchedDev.id : '',
+        issue: $('#repIssue').val().trim(),
+        status,
+        cashBox: $('#repCashBox').val(),
+        presetsUsed: activePresetIds.slice(),
+        partsUsed: JSON.parse(JSON.stringify(selectedParts)),
+        laborCost: totals.laborCost,
+        laborPrice: totals.laborPrice,
+        estCost: totals.totalCost,
+        estTotal: totals.totalPrice,
+        finalTotal: status === 'Delivered' ? totals.totalPrice : ((existing && existing.finalTotal) || 0)
+      };
+
+      const payload = {
+        method: isEdit ? 'updateRepair' : 'saveRepair',
+        e: id,
+        ticket: ticketRecord,
+        name: ticketRecord.customerName,
+        phone: ticketRecord.customerPhone,
+        location: ticketRecord.location,
+        cashBox: ticketRecord.cashBox,
+        totalHiddenBankAccount: totals.totalPrice.toFixed(2),
+        vanNumber: cleanVan,
+        jsTs: Date.now().toString()
+      };
+
+      if (navigator.onLine) {
+        sendRequest(payload);
+      } else {
+        saveRequest(payload);
+      }
+
+      if (isNewCustomer) {
+        customersList.push({
+          name: cleanName,
+          phone: cleanPhone,
+          location: cleanLoc
+        });
+        renderLocationsAndCustomers();
+      }
+
+      if (isEdit) {
+        tickets = tickets.map(t => t.ticketId === ticketRecord.ticketId ? ticketRecord : t);
+      } else {
+        tickets.unshift(ticketRecord);
+      }
+
+      renderTickets();
+      renderMetrics();
+
+      swal("نجح", isEdit ? `تم تحديث البطاقة ${ticketRecord.ticketId}` : `تم حفظ البطاقة ${ticketRecord.ticketId}`, "success").then(() => {
+        cancelEditMode();
+        $('#saveRepairBtn').prop('disabled', false);
+      });
+    }
+
+    function resetForm() {
+      editingTicketId = null;
+      $('#editModeBanner').hide();
+      $('#formCardTitle').text('بطاقة صيانة وتقدير جديدة');
+      $('#saveRepairBtn').text('حفظ بطاقة الصيانة');
+      $('#previewTicketId').text(generateTicketId());
+      $('#repCustomerSelect, #repLocation').val('');
+      $('#repCustomerName, #repCustomerPhone, #repDeviceModel, #repIssue, #partSearchInput').val('');
+      renderDeviceTypeOptions('iPhone');
+      $('#repStatus').val('Pending');
+      $('#repCashBox').val('CashDrawer');
+      $('#repLaborPrice, #repLaborCost').val('0');
+      activePresetIds = [];
+      selectedParts = [];
+      onDeviceTypeOrModelChange();
+      renderPresetChips();
+      renderSelectedParts();
+      recalculateEstimate();
+    }
+
+ function updateStatus(ticketId, newStatus) {
+  const t = tickets.find(x => x.ticketId === ticketId);
+  if (!t) return;
+
+  const nowIso = new Date().toISOString();
+  const prevStatus = t.status;
+  t.status = newStatus;
+  t.updatedAt = nowIso;
+
+  if (newStatus === 'In Progress' && !t.startedAt) t.startedAt = nowIso;
+  if (newStatus === 'Waiting for Parts' && !t.partsWaitAt) t.partsWaitAt = nowIso;
+  if (newStatus === 'Ready' && !t.readyAt) t.readyAt = nowIso;
+  if (newStatus === 'Delivered') {
+    if (!t.deliveredAt) t.deliveredAt = nowIso;
+    if (!t.finalTotal) t.finalTotal = t.estTotal || 0;
+  }
+
+  const payload = {
+    method: 'updateRepairStatus',
+    e: id,
+    ticketId: t.ticketId,
+    fromStatus: prevStatus,
+    toStatus: newStatus,
+    ticket: t,
+    name: t.customerName || '',
+    phone: t.customerPhone || '',
+    location: t.location || '',
+    cashBox: t.cashBox || 'CashDrawer',
+    vanNumber: typeof user !== 'undefined' ? user : 'van1',
+    jsTs: Date.now().toString()
+  };
+
+  if (navigator.onLine) {
+    sendRequest(payload);
+  } else {
+    saveRequest(payload);
+  }
+
+  renderTickets();
+  renderMetrics();
+}
+
+    function renderMetrics() {
+      let totalTickets = tickets.length;
+      let totalEstRevenue = tickets.reduce((s, t) => s + (parseFloat(t.estTotal) || 0), 0);
+      let totalEstCost = tickets.reduce((s, t) => s + (parseFloat(t.estCost) || 0), 0);
+      let estProfit = totalEstRevenue - totalEstCost;
+      let avgHoursText = '—';
+
+      const readyOrDone = tickets.filter(t => t.createdAt && (t.deliveredAt || t.readyAt));
+      if (readyOrDone.length > 0) {
+        const avgMs = readyOrDone.reduce((s, t) => {
+          const end = new Date(t.deliveredAt || t.readyAt).getTime();
+          const start = new Date(t.createdAt).getTime();
+          return s + Math.max(0, end - start);
+        }, 0) / readyOrDone.length;
+        avgHoursText = (avgMs / 3600000).toFixed(1) + ' س';
+      }
+
+      if (backendMetrics && typeof backendMetrics.totalTickets === 'number') {
+        totalTickets = backendMetrics.totalTickets;
+        totalEstRevenue = parseFloat(backendMetrics.totalEstRevenue) || totalEstRevenue;
+        estProfit = parseFloat(backendMetrics.estProfit) || estProfit;
+        if (backendMetrics.avgTurnaroundHours !== null && backendMetrics.avgTurnaroundHours !== undefined) {
+          avgHoursText = backendMetrics.avgTurnaroundHours + ' س';
+        }
+      }
+
+      $('#metricsGrid').html(`
+        <div class="metric-tile"><div class="val">${totalTickets}</div><div class="lbl">إجمالي البطاقات</div></div>
+        <div class="metric-tile"><div class="val">$${totalEstRevenue.toFixed(2)}</div><div class="lbl">إجمالي التقديرات</div></div>
+        <div class="metric-tile"><div class="val" style="color:#28a745;">$${estProfit.toFixed(2)}</div><div class="lbl">الربح التقديري</div></div>
+        <div class="metric-tile"><div class="val">${avgHoursText}</div><div class="lbl">متوسط وقت الإنجاز</div></div>
+      `);
+    }
+
+    function renderTickets() {
+      const container = $('#ticketsContainer').empty();
+      if (!tickets || tickets.length === 0) {
+        container.html('<p style="text-align:center; color:#666; padding:12px;">لا توجد بطاقات صيانة حالياً.</p>');
+        return;
+      }
+
+      tickets.forEach(t => {
+        const cls = 'status-' + String(t.status || 'Pending').toLowerCase().replace(/\s+/g, '-');
+        const revBadge = t.revisionCount > 0 ? ` (تعديل #${t.revisionCount})` : '';
+        const card = $(`
+          <div class="repair-card ${cls}">
+            <div class="repair-card-header">
+              <span>${t.ticketId} — ${t.deviceType || ''} ${t.deviceModel || ''}${revBadge}</span>
+              <span class="status-badge">${t.status}</span>
+            </div>
+            <div style="font-size:13px; margin-bottom:8px;">
+              <strong>العميل:</strong> ${t.customerName || '-'} (${t.customerPhone || '-'})<br/>
+              <strong>العطل:</strong> ${t.issue || '-'}<br/>
+              <strong>التقدير:</strong> $${Number(t.estTotal || 0).toFixed(2)} | <strong>الربح:</strong> $${(Number(t.estTotal || 0) - Number(t.estCost || 0)).toFixed(2)}
+            </div>
+            <div class="repair-row" style="margin-bottom:0;">
+              <select onchange="updateStatus('${t.ticketId}', this.value)">
+                <option value="Pending" ${t.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                <option value="In Progress" ${t.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                <option value="Waiting for Parts" ${t.status === 'Waiting for Parts' ? 'selected' : ''}>Waiting for Parts</option>
+                <option value="Ready" ${t.status === 'Ready' ? 'selected' : ''}>Ready</option>
+                <option value="Delivered" ${t.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+              </select>
+              <button type="button" class="btn btn-sm btn-primary" onclick='startEditTicket("${t.ticketId}")'>✏️ تعديل</button>
+              <button type="button" class="btn btn-sm btn-success" onclick='openTicketWA("${t.ticketId}")'>💬 واتساب</button>
+            </div>
+          </div>
+        `);
+        container.append(card);
+      });
+    }
+
+    function openTicketWA(ticketId) {
+      const t = tickets.find(x => x.ticketId === ticketId);
+      if (!t) return;
+      const rawPhone = a2e(t.customerPhone).replace(/\D/g, '');
+      const wNumber = rawPhone.startsWith('961') ? rawPhone : ('961' + rawPhone.replace(/^0+/, ''));
+      window.open(`https://wa.me/${wNumber}?text=${encodeURIComponent(buildWhatsAppMessage(t))}`, '_blank');
+    }
+
+    $(document).ready(function() {
+      if (typeof checkData === 'function') checkData();
+      $('#previewTicketId').text(generateTicketId());
+      renderLocationsAndCustomers();
+      renderDeviceTypeOptions('iPhone');
+      renderPartsDatalist();
+      renderPresetChips();
+      onDeviceTypeOrModelChange();
+      renderTickets();
+      renderMetrics();
+      recalculateEstimate();
+      getSalesSheetJson();
+
+      $('#partSearchInput').on('keydown', function(e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addPartFromSearch(true);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
