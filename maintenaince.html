@@ -739,7 +739,7 @@
       const dl = document.getElementById('sparePartsList');
       dl.innerHTML = '';
       items.forEach(part => {
-        if(part.category=="Maintenance"){
+        if(part.category=="Maintenance" || part.category=="Screen Protection" || ){
          
         const opt = document.createElement('option');
         opt.value = String(part.type || '').replace(/&nbsp;/g, ' ');
