@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>التحقق من المخزون حسب الفئة - V4</title>
-  
+
   <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.2/css/bootstrap.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.4/jquery.min.js"></script>
@@ -21,19 +21,18 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
       padding-bottom: 40px;
     }
-    
+
     input[type="number"] {
       direction: ltr;
-      text-align: right; 
+      text-align: right;
     }
 
     .container-mobile {
       padding: 10px 15px;
-      max-width: 600px;
+      max-width: 640px;
       margin: 0 auto;
     }
 
-    /* Category Selection Header Wrapper */
     .category-select-wrapper {
       background: white;
       padding: 15px;
@@ -62,12 +61,159 @@
       box-sizing: border-box;
     }
 
-    /* Clean Card Container for Invoice/Stock Items */
+    .skip-cats-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: #f4fbf6;
+      border: 1px solid #c3e6cb;
+      border-radius: 8px;
+    }
+
+    .skip-cats-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #1e7e34;
+    }
+
+    .skip-cats-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .skip-cats-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .skip-cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 16px;
+      border: 1px solid #28a745;
+      background: #e8f5e9;
+      color: #1b5e20;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .skip-cat-chip.is-unchecked {
+      background: #fdecea;
+      border-color: #dc3545;
+      color: #b71c1c;
+      text-decoration: line-through;
+      opacity: 0.85;
+    }
+
+    .skip-cat-chip input {
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .reset-skip-btn {
+      border: 1px solid #28a745;
+      background: #fff;
+      color: #1e7e34;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .timeline-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .timeline-badges {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .status-badge {
+      font-size: 11px;
+      background: #e8f5e9;
+      color: #1e7e34;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: bold;
+    }
+
+    .status-badge.sales-count {
+      background: #e3f2fd;
+      color: #0d47a1;
+    }
+
+    .section-shell {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+      border: 1px solid #c3e6cb;
+      margin-bottom: 15px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .section-shell.is-collapsed .section-head {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .section-shell.is-collapsed .section-body {
+      display: none;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: bold;
+      color: #222;
+    }
+
+    .collapse-btn {
+      border: 1px solid #28a745;
+      background: #f4fbf6;
+      color: #1e7e34;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     #invoiceContainer {
       display: flex;
       flex-direction: column;
       gap: 12px;
-      margin-bottom: 15px;
     }
 
     .invoice-card {
@@ -77,17 +223,15 @@
       box-shadow: 0 3px 8px rgba(0,0,0,0.08);
       border: 1px solid #c3e6cb;
       position: relative;
-      margin-bottom: 15px;
+      margin-bottom: 12px;
       transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
-    /* Checked / Verified Card State */
     .invoice-card.checked-card {
       background: #d4edda !important;
       border: 2px solid #28a745 !important;
     }
 
-    /* Zero Stock Card State (Red Highlight) */
     .invoice-card.zero-stock-card {
       background: #f8d7da !important;
       border: 2px solid #dc3545 !important;
@@ -97,6 +241,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
       border-bottom: 1px solid #eee;
       padding-bottom: 8px;
       margin-bottom: 10px;
@@ -114,6 +260,7 @@
       display: flex;
       gap: 6px;
       align-items: center;
+      flex-wrap: wrap;
     }
 
     .remove-card-btn {
@@ -170,7 +317,7 @@
     }
 
     .invoice-row input.item-name {
-    direction: rtl;
+      direction: rtl;
       text-align: right;
       unicode-bidi: plaintext;
     }
@@ -181,7 +328,114 @@
       font-size: 15px;
     }
 
-    /* History Log List Styles */
+    .unit-profit-display {
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    .timeline-bar {
+      background: #f4f8f5;
+      border: 1px solid #c3e6cb;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 12px;
+    }
+
+    .timeline-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .timeline-btn {
+      border: 1px solid #28a745;
+      background: #fff;
+      color: #1e7e34;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .timeline-btn.active {
+      background: #28a745;
+      color: #fff;
+    }
+
+    .custom-range-row {
+      display: none;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .custom-range-row input[type="date"] {
+      height: 32px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 2px 6px;
+      direction: ltr;
+    }
+
+    .restock-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .restock-toolbar input[type="search"] {
+      flex: 1;
+      min-width: 170px;
+      height: 36px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 13px;
+    }
+
+    .restock-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #f9f9f9;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+      border-right: 4px solid #ffc107;
+    }
+
+    .restock-row.critical {
+      border-right-color: #dc3545;
+      background: #fff5f5;
+    }
+
+    .restock-meta {
+      font-size: 12px;
+      color: #555;
+      margin-top: 3px;
+    }
+
+    .restock-order-box {
+      text-align: left;
+      min-width: 92px;
+    }
+
+    .restock-order-input {
+      width: 72px;
+      height: 34px;
+      border: 1px solid #007bff;
+      border-radius: 6px;
+      text-align: center;
+      font-weight: bold;
+      direction: ltr;
+    }
+
     .history-log-item {
       background: #f9f9f9;
       padding: 10px;
@@ -199,7 +453,20 @@
       font-size: 13px;
     }
 
-    /* Form Fields Mobile Layout */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .kpi-tile {
+      background: #ffffff;
+      border: 1px solid #d4edda;
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+
     .form-group-mobile {
       background: white;
       padding: 12px;
@@ -255,8 +522,9 @@
       cursor: pointer;
     }
 
-    .save-btn-mobile:active {
-      background-color: #0056b3;
+    .save-btn-mobile:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
   </style>
 </head>
@@ -269,104 +537,236 @@
   <div id="fakeBox"><div id="navbar"></div></div>
 
   <div class="container-mobile">
-    <h2 class="header" id="h1Val" style="text-align: center; font-weight: bold; margin-top: 15px;">التحقق من المخزون حسب الفئة</h2>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:15px; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+      <h2 class="header" id="h1Val" style="margin:0; font-weight:bold;">التحقق من المخزون حسب الفئة</h2>
+      <a href="stockInsightsV4.html" class="collapse-btn" style="text-decoration:none;">الراكـد والتحليلات</a>
+    </div>
 
     <form id="inForm" onsubmit="event.preventDefault(); geoFindMe(this);">
       <input type="hidden" name="method" value="add"/>
 
-      <!-- Category Selection Wrapper -->
       <div class="category-select-wrapper">
         <label for="categoryFilterSelect">اختر الفئة لعرض البضاعة:</label>
-        <select id="categoryFilterSelect" onchange="loadItemsByCategory(this.value)">
+        <select id="categoryFilterSelect" onchange="handleCategoryChange(this.value)">
           <option value="" disabled selected>-- اضغط لاختيار الفئة --</option>
         </select>
-      </div>
 
-      <h3 style="font-weight: bold; margin-top: 10px;">عناصر المخزون</h3>
-
-      <!-- Clean Card Invoice Container -->
-      <div id="invoiceContainer">
-        <p style="text-align: center; color: #666; padding: 20px;">الرجاء اختيار فئة من القائمة أعلاه لعرض عناصرها.</p>
-      </div>
-
-      <!-- Invoice Totals Block (Shows both Total Cost and Total Sale Price) -->
-      <div class="form-group-mobile" style="text-align: center; background: #e8f5e9;">
-        <h5 style="margin: 4px 0; color: #333;">إجمالي التكلفة: <span id="totalCostSumSpan">0</span> $</h5>
-        <h4 style="margin: 6px 0; color: #28a745; font-weight: bold;">إجمالي سعر المبيع: <span id="totalSaleSumSpan">0</span> $</h4>
-        <h5 style="color: #555;">أو بالليرة (المبيع): <span id="totalSumInvoiceLiraSpan">0</span> L.L.</h5>
-        <input type="hidden" id="totalSumInvoiceServer" name="totalSumInvoiceServer"/>
-        <input type="hidden" id="vanNumber" name="vanNumber" value="van1" />
-      </div>
-
-      <!-- Category History Section (Hidden until category is selected) -->
-      <div id="categoryHistoryCard" class="invoice-card" style="display:none;">
-        <div class="invoice-card-header">
-          <span>سجل الحركات التاريخية للفئة (مشتريات ومبيعات)</span>
-        </div>
-        
-        <div class="history-totals-box" id="catHistoryTotalsBox" style="display:none;">
-          <div style="display: flex; justify-content: space-around; font-weight: bold; color: #444; font-size: 12px; margin-bottom: 4px;">
-            <span>مشتريات (تكلفة): <span id="catBuyTotal" style="color: #28a745;">0.00 $</span></span>
-            <span>مبيعات (مبيع): <span id="catSaleTotal" style="color: #dc3545;">0.00 $</span></span>
+        <!-- Shown ONLY when ALL is selected: checked = shown, unchecked = hidden -->
+        <div id="excludedCategoriesCard" class="skip-cats-box" style="display:none;">
+          <div class="skip-cats-header">
+            <span>الفئات المعروضة في (الكل) — أزل الصح لإخفاء فئة (alfa و maintenance غير مفعّلين افتراضياً)</span>
+            <div class="skip-cats-actions">
+              <button type="button" class="reset-skip-btn" onclick="selectAllCategories()">تحديد الكل</button>
+              <button type="button" class="reset-skip-btn" onclick="resetIncludedCategories()">استعادة الافتراضي</button>
+            </div>
           </div>
-          <div style="font-weight: bold; color: #007bff; font-size: 13px; border-top: 1px dashed #ccc; padding-top: 4px;">
-            صافي الربح الإجمالي: <span id="catProfitTotal">0.00 $</span>
+          <div id="excludedCategoriesChips" class="skip-cats-chips"></div>
+        </div>
+
+        <div class="timeline-bar">
+          <div class="timeline-header-row">
+            <span style="font-size: 13px; font-weight: bold; color: #333;">الفترة الزمنية (تُطبّق على التعبئة والسجل)</span>
+            <div class="timeline-badges">
+              <span id="activeTimelineBadge" class="status-badge">كل الفترات</span>
+              <span id="salesCountBadge" class="status-badge sales-count" style="display:none;">المبيعات: 0 حركة</span>
+            </div>
+          </div>
+
+          <div class="timeline-pills" id="timelinePills">
+            <button type="button" class="timeline-btn active" data-range="all" onclick="setTimelineRange('all', this)">الكل</button>
+            <button type="button" class="timeline-btn" data-range="today" onclick="setTimelineRange('today', this)">اليوم</button>
+            <button type="button" class="timeline-btn" data-range="7d" onclick="setTimelineRange('7d', this)">آخر 7 أيام</button>
+            <button type="button" class="timeline-btn" data-range="30d" onclick="setTimelineRange('30d', this)">آخر 30 يوم</button>
+            <button type="button" class="timeline-btn" data-range="month" onclick="setTimelineRange('month', this)">هذا الشهر</button>
+            <button type="button" class="timeline-btn" data-range="custom" onclick="setTimelineRange('custom', this)">فترة مخصصة</button>
+          </div>
+
+          <div class="custom-range-row" id="customRangeRow">
+            <label style="margin:0;">من:</label>
+            <input type="date" id="timelineStartDate" onchange="applyTimelineFilter()" />
+            <label style="margin:0;">إلى:</label>
+            <input type="date" id="timelineEndDate" onchange="applyTimelineFilter()" />
           </div>
         </div>
-        <div class="form-group-mobile" style="background: transparent; box-shadow: none; padding: 0;">
-          <button type="submit" class="save-btn-mobile">حفظ التعديلات</button>
-        </div>
+      </div>
 
-        <div id="catHistoryLogContainer">
-          <p style="text-align: center; color: #777; font-size: 13px;">جاري تحميل السجل...</p>
+      <div id="stockSectionCard" class="section-shell">
+        <div class="section-head">
+          <h3 class="section-title">عناصر المخزون</h3>
+          <button type="button" class="collapse-btn" onclick="toggleSection('stockSectionCard', this)">طي</button>
+        </div>
+        <div class="section-body">
+          <div id="invoiceContainer">
+            <p style="text-align: center; color: #666; padding: 20px;">الرجاء اختيار فئة من القائمة أعلاه لعرض عناصرها.</p>
+          </div>
         </div>
       </div>
 
-      <!-- Location & Customer Selection -->
-      <div class="form-group-mobile">
-        <label>المنطقة</label>
-        <select id="location" onchange="changeLocHandler($(this))">
-          <option value="غير محدد ">غير محدد</option> 
-        </select>
-      </div>
-
-      <div class="form-group-mobile">
-        <label>العميل</label>
-        <select id="customerSelect" onchange="selectCustomerHandler($(this))"></select>
-      </div>
-
-      <div class="form-group-mobile">
-        <label>Cash Box</label>
-        <select id="cashbox">
-          <option value="CashDrawer" selected>CashDrawer</option> 
-          <option value="Wish">Wish</option> 
-        </select>  
-      </div>
-
-      <!-- New Customer Fields -->
-      <div class="form-group-mobile newCustomer">
-        <h5 style="font-weight: bold;">معلومات العميل الجديد</h5>
-        
-        <div style="margin-bottom: 8px;">
-          <label>المنطقة</label>
-          <input type="text" name="newLocation" id="newLocation"/>
+      <div id="totalsSectionCard" class="section-shell" style="background: #e8f5e9;">
+        <div class="section-head">
+          <h3 class="section-title">إجماليات المخزون والتسعير</h3>
+          <button type="button" class="collapse-btn" onclick="toggleSection('totalsSectionCard', this)">طي</button>
         </div>
-
-        <div style="margin-bottom: 8px;">
-          <label>اسم العميل</label>
-          <input type="text" name="customerName" id="customerName"/>
+        <div class="section-body" style="text-align: center;">
+          <h5 style="margin: 4px 0; color: #333;">إجمالي التكلفة: <span id="totalCostSumSpan">0.00</span> $</h5>
+          <h4 style="margin: 6px 0; color: #28a745; font-weight: bold;">إجمالي سعر المبيع: <span id="totalSaleSumSpan">0.00</span> $</h4>
+          <div style="display: flex; justify-content: space-around; margin: 6px 0; font-weight: bold; font-size: 14px;">
+            <span>الربح المتوقع: <span id="totalProfitSumSpan" style="color: #007bff;">0.00 $</span></span>
+            <span>نسبة الهامش: <span id="totalMarginPctSpan" style="color: #007bff;">0.0%</span></span>
+          </div>
+          <h5 style="color: #555;">أو بالليرة (المبيع): <span id="totalSumInvoiceLiraSpan">0</span> L.L.</h5>
+          <input type="hidden" id="totalSumInvoiceServer" name="totalSumInvoiceServer"/>
+          <input type="hidden" id="totalProfitServer" name="totalProfitServer"/>
+          <input type="hidden" id="totalMarginPctServer" name="totalMarginPctServer"/>
+          <input type="hidden" id="vanNumber" name="vanNumber" value="van1" />
         </div>
+      </div>
 
-        <div>
-          <label>رقم التليفون</label>
-          <div style="display: flex; gap: 5px;">
-            <input type="tel" name="customerPhone" id="customerPhone" style="flex: 1;"/>
-            <button type="button" class="action-icon-btn" onclick="openWhatsApp()">
-              <img src="wtsp.png" alt="WhatsApp">
-            </button>
-            <button type="button" class="action-icon-btn" onclick="openMaps()">
-              <img src="googlemaps.png" alt="Google Maps">
-            </button>
+      <div id="auditQueueCard" class="section-shell" style="display:none;">
+        <div class="section-head">
+          <h3 class="section-title">ملخص التدقيق والتعديلات قبل الحفظ</h3>
+          <button type="button" class="collapse-btn" onclick="toggleSection('auditQueueCard', this)">طي</button>
+        </div>
+        <div class="section-body">
+          <div id="auditStatsBar" style="font-size:12px; color:#333; margin-bottom:8px;"></div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+            <button type="button" class="timeline-btn active" id="auditFilterEdited" onclick="setAuditFilter('edited', this)">المعدّلة فقط</button>
+            <button type="button" class="timeline-btn" id="auditFilterUnchecked" onclick="setAuditFilter('unchecked', this)">غير المدقّقة</button>
+            <button type="button" class="timeline-btn" id="auditFilterAll" onclick="setAuditFilter('all', this)">الكل</button>
+          </div>
+          <div id="auditQueueList"></div>
+        </div>
+      </div>
+
+      <div id="restockCard" class="section-shell" style="display:none;">
+        <div class="section-head">
+          <h3 class="section-title">قائمة إعادة التعبئة (المباع مقابل المخزون)</h3>
+          <div class="header-actions">
+            <button type="button" class="check-card-btn" onclick="copyRestockList()">نسخ واتساب</button>
+            <button type="button" class="check-card-btn" onclick="exportRestockCsv()">CSV</button>
+            <button type="button" class="collapse-btn" onclick="toggleSection('restockCard', this)">طي</button>
+          </div>
+        </div>
+        <div class="section-body">
+          <div class="restock-toolbar">
+            <input type="search" id="restockSearch" placeholder="ابحث بالاسم أو الكود..." oninput="renderRestockPanel()" />
+            <button type="button" class="check-card-btn" onclick="clearRestockFilter()">مسح الفلتر</button>
+            <button type="button" class="check-card-btn" onclick="resetCustomRestockOrders()">إعادة تعيين الكميات</button>
+            <label style="margin:0; font-size:12px; display:flex; align-items:center; gap:4px; cursor:pointer;">
+              <input type="checkbox" id="restockOnlyNeeded" checked onchange="renderRestockPanel()" />
+              المحتاج للتعبئة فقط
+            </label>
+          </div>
+
+          <div id="restockSummaryLine" style="font-size:12px; color:#444; margin-bottom:8px;"></div>
+          <div id="restockListContainer"></div>
+        </div>
+      </div>
+
+      <div id="vendorPoCard" class="section-shell" style="display:none;">
+        <div class="section-head">
+          <h3 class="section-title">تجميع أوامر الشراء حسب آخر مورد</h3>
+          <div class="header-actions">
+            <button type="button" class="check-card-btn" onclick="copyVendorPOs()">نسخ الكل (واتساب)</button>
+            <button type="button" class="collapse-btn" onclick="toggleSection('vendorPoCard', this)">طي</button>
+          </div>
+        </div>
+        <div class="section-body">
+          <div id="vendorPoSummary" style="font-size:12px; color:#444; margin-bottom:8px;"></div>
+          <div id="vendorPoList">
+            <p style="text-align:center; color:#777; font-size:13px;">لا توجد طلبات موردين مقترحة حالياً.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="categoryHistoryCard" class="section-shell" style="display:none;">
+        <div class="section-head">
+          <h3 class="section-title">سجل الحركات التاريخية للفئة (مشتريات ومبيعات)</h3>
+          <button type="button" class="collapse-btn" onclick="toggleSection('categoryHistoryCard', this)">طي</button>
+        </div>
+        <div class="section-body">
+          <div class="history-totals-box" id="catHistoryTotalsBox" style="display:none;">
+            <div class="kpi-grid">
+              <div class="kpi-tile">
+                <div style="font-size:11px; color:#666;">مشتريات (تكلفة)</div>
+                <div id="catBuyTotal" style="font-weight:bold; color:#28a745;">0.00 $</div>
+              </div>
+              <div class="kpi-tile">
+                <div style="font-size:11px; color:#666;">مبيعات (إجمالي)</div>
+                <div id="catSaleTotal" style="font-weight:bold; color:#dc3545;">0.00 $</div>
+              </div>
+              <div class="kpi-tile">
+                <div style="font-size:11px; color:#666;">صافي الربح (المبيعات - التكلفة)</div>
+                <div id="catProfitTotal" style="font-weight:bold; color:#007bff;">0.00 $</div>
+              </div>
+              <div class="kpi-tile">
+                <div style="font-size:11px; color:#666;">نسبة الهامش (Margin %)</div>
+                <div id="catMarginPct" style="font-weight:bold; color:#007bff;">0.0%</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group-mobile" style="background: transparent; box-shadow: none; padding: 0;">
+            <button type="submit" class="save-btn-mobile">حفظ التعديلات</button>
+          </div>
+
+          <div id="catHistoryLogContainer">
+            <p style="text-align: center; color: #777; font-size: 13px;">جاري تحميل السجل...</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="customerSectionCard" class="section-shell">
+        <div class="section-head">
+          <h3 class="section-title">المنطقة، العميل والصندوق</h3>
+          <button type="button" class="collapse-btn" onclick="toggleSection('customerSectionCard', this)">طي</button>
+        </div>
+        <div class="section-body">
+          <div class="form-group-mobile">
+            <label>المنطقة</label>
+            <select id="location" onchange="changeLocHandler($(this))">
+              <option value="غير محدد">غير محدد</option>
+            </select>
+          </div>
+
+          <div class="form-group-mobile">
+            <label>العميل</label>
+            <select id="customerSelect" onchange="selectCustomerHandler($(this))"></select>
+          </div>
+
+          <div class="form-group-mobile">
+            <label>Cash Box</label>
+            <select id="cashbox">
+              <option value="CashDrawer" selected>CashDrawer</option>
+              <option value="Wish">Wish</option>
+            </select>
+          </div>
+
+          <div class="form-group-mobile newCustomer">
+            <h5 style="font-weight: bold;">معلومات العميل الجديد</h5>
+
+            <div style="margin-bottom: 8px;">
+              <label>المنطقة</label>
+              <input type="text" name="newLocation" id="newLocation"/>
+            </div>
+
+            <div style="margin-bottom: 8px;">
+              <label>اسم العميل</label>
+              <input type="text" name="customerName" id="customerName"/>
+            </div>
+
+            <div>
+              <label>رقم التليفون</label>
+              <div style="display: flex; gap: 5px;">
+                <input type="tel" name="customerPhone" id="customerPhone" style="flex: 1;"/>
+                <button type="button" class="action-icon-btn" onclick="openWhatsApp()">
+                  <img src="wtsp.png" alt="WhatsApp">
+                </button>
+                <button type="button" class="action-icon-btn" onclick="openMaps()">
+                  <img src="googlemaps.png" alt="Google Maps">
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -376,177 +776,919 @@
     </form>
   </div>
 
-  <!-- Main Logic & Utilities -->
   <script>
+    const API_BASE_URL = 'https://script.google.com/macros/s/AKfycbxnVyT_evlaYhAcPZMElI_cAXAtedMp0fVa0IRPp5nScE7sdpmEwJDj2XzsXSV5ew2Xjw/exec';
+    const INCLUDE_STORAGE_KEY = 'phonezone_included_all_cats_v1';
+    const DEFAULT_SKIP_TOKENS = ['alfa', 'maintenance'];
+    const UNCATEGORIZED_VALUE = '__UNCATEGORIZED__';
+    const UNCATEGORIZED_LABEL = 'غير مصنّف';
+
     let items = [];
     let cats = [];
+    let rawHistoryData = [];
+    let filteredHistoryData = [];
+    let allScopedRestockRows = [];
+    let latestRestockRows = [];
+    let latestVendorGroups = [];
+    let historyRequestSeq = 0;
+    let currentTimeline = { range: 'all', startDate: null, endDate: null };
+    let includedAllCategories = new Set();
+    let includeUncategorizedInAll = true;
+    let auditFilterMode = 'edited';
+    const customRestockOrders = new Map();
+
+    const TIMELINE_LABELS = {
+      all: 'كل الفترات',
+      today: 'اليوم',
+      '7d': 'آخر 7 أيام',
+      '30d': 'آخر 30 يوم',
+      month: 'هذا الشهر',
+      custom: 'فترة مخصصة'
+    };
+
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizeCat(cat) {
+      return String(cat || '').replace(/\u00a0|&nbsp;/g, ' ').trim().toLowerCase();
+    }
+
+    function normalizeName(name) {
+      return String(name || '').replace(/\u00a0|&nbsp;/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+    }
+
+    function getMatchKey(barcode, name) {
+      const code = String(barcode || '').trim().toLowerCase();
+      if (code) return 'bc:' + code;
+      return 'nm:' + normalizeName(name);
+    }
+
+    function getSheetIdSafe() {
+      return typeof id !== 'undefined' ? id : '';
+    }
+
+    function toggleSection(sectionId, btnEl) {
+      const shell = document.getElementById(sectionId);
+      if (!shell) return;
+      const collapsed = shell.classList.toggle('is-collapsed');
+      if (btnEl) btnEl.textContent = collapsed ? 'إظهار' : 'طي';
+    }
+
+    function getCategoriesFromInMemoryData(includeHistory = false) {
+      const map = new Map();
+      let hasUncategorized = false;
+
+      const addCategory = (rawCat) => {
+        const label = String(rawCat || '').replace(/\u00a0|&nbsp;/g, ' ').trim();
+        if (!label) {
+          hasUncategorized = true;
+          return;
+        }
+        const key = normalizeCat(label);
+        if (!map.has(key)) map.set(key, label);
+      };
+
+      (items || []).forEach(it => addCategory(it && it.category));
+      if (includeHistory) {
+        (rawHistoryData || []).forEach(h => addCategory(h && h.category));
+      }
+
+      const categories = Array.from(map.values()).sort((a, b) => a.localeCompare(b, 'ar'));
+      return { categories, hasUncategorized };
+    }
+
+    function getAllKnownCategories() {
+      return getCategoriesFromInMemoryData(true).categories;
+    }
+
+    function isDefaultSkippedCat(catName) {
+      const n = normalizeCat(catName);
+      return DEFAULT_SKIP_TOKENS.some(tok => n === tok || n.includes(tok));
+    }
+
+    function initIncludedCategoriesFromDefaults() {
+      includeUncategorizedInAll = true;
+      try {
+        const saved = localStorage.getItem(INCLUDE_STORAGE_KEY);
+        if (saved !== null) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            includeUncategorizedInAll = parsed.includes(UNCATEGORIZED_VALUE);
+            includedAllCategories = new Set(
+              parsed.filter(x => x !== UNCATEGORIZED_VALUE).map(normalizeCat).filter(Boolean)
+            );
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Could not read saved included categories:', e);
+      }
+
+      const included = new Set();
+      getAllKnownCategories().forEach(cat => {
+        if (!isDefaultSkippedCat(cat)) {
+          included.add(normalizeCat(cat));
+        }
+      });
+      includedAllCategories = included;
+    }
+
+    function saveIncludedCategories() {
+      try {
+        const arr = Array.from(includedAllCategories);
+        if (includeUncategorizedInAll) arr.push(UNCATEGORIZED_VALUE);
+        localStorage.setItem(INCLUDE_STORAGE_KEY, JSON.stringify(arr));
+      } catch (e) {
+        console.warn('Could not save included categories:', e);
+      }
+    }
+
+    function selectAllCategories() {
+      includedAllCategories = new Set(getAllKnownCategories().map(normalizeCat));
+      includeUncategorizedInAll = true;
+      saveIncludedCategories();
+      renderIncludedCategoriesChips();
+      refreshAllViewsForCurrentSelection();
+    }
+
+    function resetIncludedCategories() {
+      try { localStorage.removeItem(INCLUDE_STORAGE_KEY); } catch (e) {}
+      initIncludedCategoriesFromDefaults();
+      renderIncludedCategoriesChips();
+      refreshAllViewsForCurrentSelection();
+    }
+
+    function isCategoryHiddenInAll(categoryName) {
+      if ($('#categoryFilterSelect').val() !== 'ALL') return false;
+      const n = normalizeCat(categoryName);
+      if (!n) return !includeUncategorizedInAll;
+      return !includedAllCategories.has(n);
+    }
+
+    function renderIncludedCategoriesChips() {
+      const selectedCategory = $('#categoryFilterSelect').val();
+      const box = $('#excludedCategoriesCard');
+      if (selectedCategory !== 'ALL') {
+        box.hide();
+        return;
+      }
+
+      const { categories, hasUncategorized } = getCategoriesFromInMemoryData(true);
+      const chips = categories.map(cat => {
+        const n = normalizeCat(cat);
+        const checked = includedAllCategories.has(n);
+        return `
+          <label class="skip-cat-chip ${checked ? '' : 'is-unchecked'}">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleIncludeCategory('${escapeHtml(n)}', this.checked)" />
+            <span>${escapeHtml(cat)}</span>
+          </label>`;
+      });
+
+      if (hasUncategorized) {
+        const checked = includeUncategorizedInAll;
+        chips.push(`
+          <label class="skip-cat-chip ${checked ? '' : 'is-unchecked'}">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleIncludeUncategorized(this.checked)" />
+            <span>${UNCATEGORIZED_LABEL}</span>
+          </label>`);
+      }
+
+      $('#excludedCategoriesChips').html(chips.join('') || '<span style="font-size:12px; color:#666;">لا توجد فئات متاحة.</span>');
+      box.show();
+    }
+
+    function toggleIncludeCategory(normalizedCat, isIncluded) {
+      if (isIncluded) includedAllCategories.add(normalizedCat);
+      else includedAllCategories.delete(normalizedCat);
+      saveIncludedCategories();
+      renderIncludedCategoriesChips();
+      refreshAllViewsForCurrentSelection();
+    }
+
+    function toggleIncludeUncategorized(isIncluded) {
+      includeUncategorizedInAll = Boolean(isIncluded);
+      saveIncludedCategories();
+      renderIncludedCategoriesChips();
+      refreshAllViewsForCurrentSelection();
+    }
+
+    function handleCategoryChange(selectedCategory) {
+      customRestockOrders.clear();
+      renderIncludedCategoriesChips();
+      loadItemsByCategory(selectedCategory);
+    }
+
+    function refreshAllViewsForCurrentSelection() {
+      const selectedCategory = $('#categoryFilterSelect').val();
+      if (!selectedCategory) return;
+      renderStockCards(selectedCategory);
+      applyTimelineFilter();
+    }
 
     function getSalesSheetJson() {
-      let url = 'https://script.google.com/macros/s/AKfycbxnVyT_evlaYhAcPZMElI_cAXAtedMp0fVa0IRPp5nScE7sdpmEwJDj2XzsXSV5ew2Xjw/exec?id=' + encodeURIComponent(id);
+      const url = `${API_BASE_URL}?id=${encodeURIComponent(getSheetIdSafe())}`;
       fetch(url)
         .then(res => res.json())
         .then(out => processSalesSheetData(out))
-        .catch(err => console.log(err));
+        .catch(err => {
+          console.error('Error fetching sheet data:', err);
+          $('.loading').hide();
+        });
     }
 
     function processSalesSheetData(jsData) {
-      checkData();
-      processLocationData(jsData.locations);
-      processCustomersData(jsData.customers);
-      items = jsData.types || [];   
-      cats = jsData.cat || [];
-      populateCategoryDropdown(cats);
-
-      $(".loading").hide();
-    }  
-
-  function populateCategoryDropdown(categories) {
-  let html = `<option value="" disabled selected>-- اضغط لاختيار الفئة --</option>`;
-  html += `<option value="ALL">الكل (عرض جميع البضاعة)</option>`;
-  for (let i = 0; i < categories.length; i++) {
-    if (categories[i] && categories[i].id) {
-      html += `<option value="${categories[i].id}">${categories[i].id}</option>`;
-    }
-  }
-  document.getElementById("categoryFilterSelect").innerHTML = html;
-}
-
-    function processLocationData(jsData) {
-      getLocationSelectOptions(jsData);
+      if (typeof checkData === 'function') checkData();
+      processLocationData(jsData.locations || []);
+      processCustomersData(jsData.customers || []);
+      items = Array.isArray(jsData.types) ? jsData.types : [];
+      cats = Array.isArray(jsData.cat) ? jsData.cat : [];
+      initIncludedCategoriesFromDefaults();
+      populateCategoryDropdownFromItems();
+      $('.loading').hide();
     }
 
-    function processCustomersData(jsData) {
-      getCustomerSelectOptions(jsData);
-    }
+    function populateCategoryDropdownFromItems() {
+      const prevValue = $('#categoryFilterSelect').val();
+      const { categories, hasUncategorized } = getCategoriesFromInMemoryData(false);
 
-    function getCustomerSelectOptions(arrayOfLocations) {
-      let html = `<option style="display:none" disabled selected value=""></option>`;
-      for (let i = 0; i < arrayOfLocations.length; i++) {
-        html += `<option fpw="${arrayOfLocations[i].fpw}" fpr="${arrayOfLocations[i].fpr}" fpb="${arrayOfLocations[i].fpb}" phone="${arrayOfLocations[i].phone}" location="${arrayOfLocations[i].location}" value="${arrayOfLocations[i].name}">${arrayOfLocations[i].name}</option>`;
+      let html = `<option value="" disabled ${!prevValue ? 'selected' : ''}>-- اضغط لاختيار الفئة --</option>`;
+      html += `<option value="ALL" ${prevValue === 'ALL' ? 'selected' : ''}>الكل (عرض جميع البضاعة)</option>`;
+
+      categories.forEach(cat => {
+        const selected = prevValue === cat ? 'selected' : '';
+        html += `<option value="${escapeHtml(cat)}" ${selected}>${escapeHtml(cat)}</option>`;
+      });
+
+      if (hasUncategorized) {
+        const selected = prevValue === UNCATEGORIZED_VALUE ? 'selected' : '';
+        html += `<option value="${UNCATEGORIZED_VALUE}" ${selected}>${UNCATEGORIZED_LABEL}</option>`;
       }
-      document.getElementById("customerSelect").innerHTML = html;
+
+      document.getElementById('categoryFilterSelect').innerHTML = html;
     }
 
-    function loadItemsByCategory(selectedCategory) {
+    function processLocationData(jsData) { getLocationSelectOptions(jsData); }
+    function processCustomersData(jsData) { getCustomerSelectOptions(jsData); }
+
+    function getCustomerSelectOptions(arrayOfCustomers) {
+      let html = `<option style="display:none" disabled selected value=""></option>`;
+      for (let i = 0; i < arrayOfCustomers.length; i++) {
+        const c = arrayOfCustomers[i] || {};
+        html += `<option fpw="${escapeHtml(c.fpw)}" fpr="${escapeHtml(c.fpr)}" fpb="${escapeHtml(c.fpb)}" phone="${escapeHtml(c.phone)}" location="${escapeHtml(c.location)}" value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`;
+      }
+      document.getElementById('customerSelect').innerHTML = html;
+    }
+
+    function getStockNumber(item) {
+      const raw = item.count !== undefined ? item.count : item.stockCount;
+      const n = parseFloat(raw);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function buildCardCategoryOptions(itemCategory) {
+      const rawCat = String(itemCategory || '').trim();
+      const catIds = new Set((cats || []).map(c => c && c.id).filter(Boolean));
+      const options = [];
+
+      if (rawCat && !catIds.has(rawCat)) {
+        options.push(`<option value="${escapeHtml(rawCat)}" selected>${escapeHtml(rawCat)}</option>`);
+      }
+
+      (cats || []).forEach(cat => {
+        if (!cat || !cat.id) return;
+        const selected = cat.id === rawCat ? 'selected' : '';
+        options.push(`<option value="${escapeHtml(cat.id)}" ${selected}>${escapeHtml(cat.id)}</option>`);
+      });
+
+      if (!options.length) {
+        options.push(`<option value="">${UNCATEGORIZED_LABEL}</option>`);
+      }
+      return options.join('');
+    }
+
+    function renderStockCards(selectedCategory) {
       $('#invoiceContainer').empty();
 
-    let filteredItems = selectedCategory === 'ALL'
-    ? [...items]
-    : items.filter(item => item.category === selectedCategory);
+      let filteredItems;
+      if (selectedCategory === 'ALL') {
+        filteredItems = items.filter(item => !isCategoryHiddenInAll(item.category));
+      } else if (selectedCategory === UNCATEGORIZED_VALUE) {
+        filteredItems = items.filter(item => !normalizeCat(item.category));
+      } else {
+        filteredItems = items.filter(item => item.category === selectedCategory);
+      }
 
       if (filteredItems.length === 0) {
         $('#invoiceContainer').html('<p style="text-align: center; color: #666; padding: 20px;">لا توجد عناصر مطابقة لهذه الفئة.</p>');
         updateTotalInvoice();
-      } else {
-        // SORT: Items with stock (>0) on top, zero-stock items at the bottom
-        filteredItems.sort((a, b) => {
-          let stockA = parseFloat(a.count !== undefined ? a.count : (a.stockCount || 0));
-          let stockB = parseFloat(b.count !== undefined ? b.count : (b.stockCount || 0));
-          
-          let isZeroA = stockA === 0 ? 1 : 0;
-          let isZeroB = stockB === 0 ? 1 : 0;
-          
-          return isZeroA - isZeroB; // Non-zero comes first, zero goes to bottom
-        });
-
-        filteredItems.forEach(item => {
-          let stockVal = item.count !== undefined ? item.count : (item.stockCount || 0);
-          let costVal = item.cost || 0;
-          let saleVal = item.averageCost || 0;
-          let initialSaleSubtotal = (parseFloat(saleVal) * parseFloat(stockVal)).toFixed(2);
-          
-          let cardTemplate = `
-            <div class="invoice-card itemInTable" style="margin-bottom: 12px;">
-              <div class="invoice-card-header">
-                <span class="barcode-lbl">الكود: ${item.barcode || 'N/A'}</span>
-                <div class="header-actions">
-                  <button type="button" class="check-card-btn" onclick="toggleCheckCard($(this))">✓ تدقيق</button>
-                  <button type="button" class="remove-card-btn" onclick="removeItem($(this))">حذف</button>
-                </div>
-              </div>
-              
-              <!-- 1. Category -->
-              <div class="invoice-row">
-                <label>الفئة (Category)</label>
-                <select class="item-category invoiceElement"> 
-                  ${cats.map(cat => `
-                    <option value="${cat.id}" ${cat.id === item.category ? 'selected' : ''}>
-                      ${cat.id || 'Select Category'}
-                    </option>
-                  `).join('')}  
-                </select>
-              </div>
-
-              <!-- 2. Item Name -->
-              <div class="invoice-row">
-                <label>اسم الغرض</label>
-                <input type="text" value="${item.type ? item.type.replace(/&nbsp;/g, ' ') : ''}" class="item-name" />
-              </div>
-
-              <!-- 3. Cost Price -->
-              <div class="invoice-row">
-                <label>سعر التكلفة</label>
-                <input type="number" step="0.01" value="${costVal}" class="item-price invoiceElement" />
-              </div>
-
-              <!-- 4. Sell Price -->
-              <div class="invoice-row">
-                <label>سعر المبيع</label>
-                <input type="number" step="0.01" value="${saleVal}" class="item-sale-price invoiceElement" />
-              </div>
-
-              <!-- 5. Quantity -->
-              <div class="invoice-row">
-                <label>الكمية الحالية</label>
-                <input type="number" class="item-qty invoiceElement" value="${stockVal}" data-original="${stockVal}" />
-              </div>
-
-              <!-- 6. Retail Subtotal Display -->
-              <div class="invoice-row">
-                <label>إجمالي المبيع</label>
-                <span class="subtotal-display invoiceElement">${initialSaleSubtotal}</span>
-              </div>
-
-              <!-- Hidden fields required for backend data parsing -->
-              <div style="display:none;">
-                <span class="card-barcode">${item.barcode || ''}</span>
-                <span class="card-newitem">${item.newitem || ''}</span>
-                <span class="card-updatedFlag">no</span>
-              </div>
-            </div>`;
-
-          $('#invoiceContainer').append(cardTemplate);
-        });
-
-        // Apply zero-stock check on initial render for all cards
-        $('.invoice-card.itemInTable').each(function() {
-          checkZeroStock($(this));
-        });
-
-        updateTotalInvoice();
+        return;
       }
 
-      // Fetch and display history log for this category
+      filteredItems.sort((a, b) => {
+        const isZeroA = getStockNumber(a) <= 0 ? 1 : 0;
+        const isZeroB = getStockNumber(b) <= 0 ? 1 : 0;
+        return isZeroA - isZeroB;
+      });
+
+      filteredItems.forEach(item => {
+        const stockVal = getStockNumber(item);
+        const costVal = parseFloat(item.cost) || 0;
+        const saleVal = parseFloat(item.averageCost) || 0;
+        const initialSaleSubtotal = (saleVal * stockVal).toFixed(2);
+        const unitProfit = saleVal - costVal;
+        const unitMargin = saleVal > 0 ? ((unitProfit / saleVal) * 100).toFixed(1) : '0.0';
+        const profitColor = unitProfit >= 0 ? '#28a745' : '#dc3545';
+        const cleanName = String(item.type || '').replace(/&nbsp;/g, ' ');
+
+        const cardTemplate = `
+          <div class="invoice-card itemInTable" style="margin-bottom: 12px;">
+            <div class="invoice-card-header">
+              <span class="barcode-lbl">الكود: ${escapeHtml(item.barcode || 'N/A')}</span>
+              <div class="header-actions">
+                <button type="button" class="check-card-btn" onclick="toggleCheckCard($(this))">✓ تدقيق</button>
+                <button type="button" class="remove-card-btn" onclick="removeItem($(this))">حذف</button>
+              </div>
+            </div>
+
+            <div class="invoice-row">
+              <label>الفئة (Category)</label>
+              <select class="item-category invoiceElement">
+                ${buildCardCategoryOptions(item.category)}
+              </select>
+            </div>
+
+            <div class="invoice-row">
+              <label>اسم الغرض</label>
+              <input type="text" value="${escapeHtml(cleanName)}" class="item-name" />
+            </div>
+
+            <div class="invoice-row">
+              <label>سعر التكلفة</label>
+              <input type="number" step="0.01" value="${costVal}" class="item-price invoiceElement" />
+            </div>
+
+            <div class="invoice-row">
+              <label>سعر المبيع</label>
+              <input type="number" step="0.01" value="${saleVal}" class="item-sale-price invoiceElement" />
+            </div>
+
+            <div class="invoice-row">
+              <label>الكمية الحالية</label>
+              <input type="number" class="item-qty invoiceElement" value="${stockVal}" data-original="${stockVal}" />
+            </div>
+
+            <div class="invoice-row">
+              <label>إجمالي المبيع</label>
+              <span class="subtotal-display invoiceElement">${initialSaleSubtotal}</span>
+            </div>
+
+            <div class="invoice-row" style="margin-bottom:0;">
+              <label>الربح / الهامش (للوحدة)</label>
+              <span class="unit-profit-display" style="color:${profitColor};">${unitProfit.toFixed(2)} $ (${unitMargin}%)</span>
+            </div>
+
+            <div style="display:none;">
+              <span class="card-barcode">${escapeHtml(item.barcode || '')}</span>
+              <span class="card-newitem">${escapeHtml(item.newitem || '')}</span>
+              <span class="card-updatedFlag">no</span>
+            </div>
+          </div>`;
+
+        $('#invoiceContainer').append(cardTemplate);
+      });
+
+      $('.invoice-card.itemInTable').each(function() {
+        checkZeroStock($(this));
+      });
+
+      updateTotalInvoice();
+    }
+
+    function loadItemsByCategory(selectedCategory) {
+      renderIncludedCategoriesChips();
+      renderStockCards(selectedCategory);
+
+      const reqSeq = ++historyRequestSeq;
       $('#categoryHistoryCard').fadeIn();
-      let historyUrl = 'https://script.google.com/macros/s/AKfycbxnVyT_evlaYhAcPZMElI_cAXAtedMp0fVa0IRPp5nScE7sdpmEwJDj2XzsXSV5ew2Xjw/exec?uniqueval=getCategoryHistory&category=' + encodeURIComponent(selectedCategory) + '&id=' + encodeURIComponent(id);
-      
+      $('#restockCard').fadeIn();
+      $('#vendorPoCard').fadeIn();
+      $('#salesCountBadge').show().text('جاري التحميل...');
       $('#catHistoryLogContainer').html('<p style="text-align: center; color: #555;">جاري تحميل سجل الفئة...</p>');
       $('#catHistoryTotalsBox').hide();
+
+      const historyUrl = `${API_BASE_URL}?uniqueval=getCategoryHistory&category=${encodeURIComponent(selectedCategory)}&id=${encodeURIComponent(getSheetIdSafe())}`;
 
       fetch(historyUrl)
         .then(res => res.json())
         .then(historyData => {
-          renderCategoryHistory(historyData);
+          if (reqSeq !== historyRequestSeq) return;
+          rawHistoryData = Array.isArray(historyData) ? historyData : [];
+          renderIncludedCategoriesChips();
+          applyTimelineFilter();
         })
         .catch(err => {
-          console.log("Error fetching category history:", err);
+          if (reqSeq !== historyRequestSeq) return;
+          console.error('Error fetching category history:', err);
+          rawHistoryData = [];
+          filteredHistoryData = [];
+          $('#salesCountBadge').text('المبيعات: 0 حركة');
           $('#catHistoryLogContainer').html('<p style="text-align: center; color: #d9534f;">تعذر تحميل السجل.</p>');
+          renderRestockPanel();
         });
     }
 
+    function setTimelineRange(range, btnEl) {
+      currentTimeline.range = range;
+      $('.timeline-btn').removeClass('active');
+      if (btnEl) $(btnEl).addClass('active');
+
+      $('#customRangeRow').css('display', range === 'custom' ? 'flex' : 'none');
+      $('#activeTimelineBadge').text(TIMELINE_LABELS[range] || 'كل الفترات');
+      applyTimelineFilter();
+    }
+
+    function parseLogDate(log) {
+      const raw = String(log.date || log.timestamp || '').trim();
+      if (!raw) return null;
+      const isoDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw + 'T00:00:00' : raw;
+      const d = new Date(isoDateOnly);
+      return Number.isNaN(d.getTime()) ? null : d;
+    }
+
+    function getTimelineBounds() {
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+      const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+
+      switch (currentTimeline.range) {
+        case 'today':
+          return { start: startOfToday, end: endOfToday };
+        case '7d': {
+          const s = new Date(startOfToday);
+          s.setDate(s.getDate() - 6);
+          return { start: s, end: endOfToday };
+        }
+        case '30d': {
+          const s = new Date(startOfToday);
+          s.setDate(s.getDate() - 29);
+          return { start: s, end: endOfToday };
+        }
+        case 'month': {
+          const s = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+          return { start: s, end: endOfToday };
+        }
+        case 'custom': {
+          const sVal = $('#timelineStartDate').val();
+          const eVal = $('#timelineEndDate').val();
+          return {
+            start: sVal ? new Date(sVal + 'T00:00:00') : null,
+            end: eVal ? new Date(eVal + 'T23:59:59') : null
+          };
+        }
+        default:
+          return { start: null, end: null };
+      }
+    }
+
+    function applyTimelineFilter() {
+      const { start, end } = getTimelineBounds();
+
+      filteredHistoryData = rawHistoryData.filter(log => {
+        if (isCategoryHiddenInAll(log.category)) return false;
+        if (!start && !end) return true;
+        const d = parseLogDate(log);
+        if (!d) return false;
+        if (start && d < start) return false;
+        if (end && d > end) return false;
+        return true;
+      });
+
+      const saleEventsCount = filteredHistoryData.filter(log => {
+        const a = String(log.action || '').toLowerCase();
+        return !a.includes('buy') && !a.includes('شراء');
+      }).length;
+      $('#salesCountBadge').show().text(`المبيعات: ${saleEventsCount} حركة`);
+
+      renderCategoryHistory(filteredHistoryData);
+      renderRestockPanel();
+    }
+
+    function snapshotVisibleRestockInputs() {
+      $('#restockListContainer .restock-row').each(function() {
+        const rowEl = $(this);
+        const idx = parseInt(rowEl.attr('data-idx'), 10);
+        const baseRow = latestRestockRows[idx];
+        if (!baseRow) return;
+        const parsed = parseFloat(rowEl.find('.restock-order-input').val());
+        customRestockOrders.set(baseRow.key, Number.isFinite(parsed) ? Math.max(0, parsed) : 0);
+      });
+    }
+
+    function clearRestockFilter() {
+      snapshotVisibleRestockInputs();
+      $('#restockSearch').val('');
+      $('#restockOnlyNeeded').prop('checked', true);
+      renderRestockPanel();
+    }
+
+    function resetCustomRestockOrders() {
+      customRestockOrders.clear();
+      renderRestockPanel();
+      renderVendorPOs();
+    }
+
+    $(document).on('input change', '#restockListContainer .restock-order-input', function() {
+      const rowEl = $(this).closest('.restock-row');
+      const idx = parseInt(rowEl.attr('data-idx'), 10);
+      const baseRow = latestRestockRows[idx];
+      if (baseRow) {
+        const parsed = parseFloat($(this).val());
+        customRestockOrders.set(baseRow.key, Number.isFinite(parsed) ? Math.max(0, parsed) : 0);
+      }
+      renderVendorPOs();
+    });
+
+    function matchesSelectedCategory(categoryName, selectedCategory) {
+      if (!selectedCategory || selectedCategory === 'ALL') {
+        return !isCategoryHiddenInAll(categoryName);
+      }
+      if (selectedCategory === UNCATEGORIZED_VALUE) {
+        return !normalizeCat(categoryName);
+      }
+      return categoryName === selectedCategory;
+    }
+
+    function buildRestockRows() {
+      const selectedCategory = $('#categoryFilterSelect').val();
+      const scopedItems = items.filter(it => matchesSelectedCategory(it.category, selectedCategory));
+
+      const salesMap = new Map();
+      const nameToKey = new Map();
+
+      filteredHistoryData.forEach(log => {
+        const actionStr = String(log.action || '').toLowerCase();
+        const isBuy = actionStr.includes('buy') || actionStr.includes('شراء');
+        if (isBuy) return;
+
+        const qty = Math.abs(parseFloat(log.quantity) || 0);
+        const name = String(log.itemName || '').replace(/&nbsp;/g, ' ').trim();
+        const key = getMatchKey(log.barcode, name);
+
+        if (name) nameToKey.set(normalizeName(name), key);
+
+        const prev = salesMap.get(key) || {
+          barcode: String(log.barcode || '').trim(),
+          name: name || 'عنصر',
+          category: log.category || '',
+          soldQty: 0,
+          lastSale: log.date || ''
+        };
+        prev.soldQty += qty;
+        if (!prev.barcode && log.barcode) prev.barcode = String(log.barcode).trim();
+        if (log.date && (!prev.lastSale || log.date >= prev.lastSale)) prev.lastSale = log.date;
+        salesMap.set(key, prev);
+      });
+
+      const seenKeys = new Set();
+      const rows = [];
+
+      scopedItems.forEach(it => {
+        const name = String(it.type || '').replace(/&nbsp;/g, ' ').trim();
+        const barcode = String(it.barcode || '').trim();
+        let key = getMatchKey(barcode, name);
+        if (!barcode && nameToKey.has(normalizeName(name))) {
+          key = nameToKey.get(normalizeName(name));
+        }
+        seenKeys.add(key);
+
+        const saleInfo = salesMap.get(key);
+        const soldQty = saleInfo ? saleInfo.soldQty : 0;
+        const stock = getStockNumber(it);
+        const suggestedOrder = Math.max(0, Math.ceil(soldQty - stock));
+        const needsRestock = soldQty > 0 || stock <= 0;
+
+        rows.push({
+          key,
+          barcode: barcode || (saleInfo ? saleInfo.barcode : ''),
+          name: name || (saleInfo ? saleInfo.name : barcode),
+          category: it.category || (saleInfo ? saleInfo.category : ''),
+          soldQty,
+          stock,
+          lastSale: saleInfo ? saleInfo.lastSale : '',
+          suggestedOrder,
+          needsRestock
+        });
+      });
+
+      salesMap.forEach((saleInfo, key) => {
+        if (seenKeys.has(key)) return;
+        if (!matchesSelectedCategory(saleInfo.category, selectedCategory)) return;
+        rows.push({
+          key,
+          barcode: saleInfo.barcode,
+          name: saleInfo.name,
+          category: saleInfo.category,
+          soldQty: saleInfo.soldQty,
+          stock: 0,
+          lastSale: saleInfo.lastSale,
+          suggestedOrder: Math.ceil(saleInfo.soldQty),
+          needsRestock: true
+        });
+      });
+
+      return rows.sort((a, b) =>
+        (b.suggestedOrder - a.suggestedOrder) ||
+        (b.soldQty - a.soldQty) ||
+        (a.stock - b.stock)
+      );
+    }
+
+    function renderRestockPanel() {
+      const selectedCategory = $('#categoryFilterSelect').val();
+      if (!selectedCategory) {
+        allScopedRestockRows = [];
+        latestRestockRows = [];
+        $('#restockListContainer').empty();
+        renderVendorPOs();
+        return;
+      }
+
+      allScopedRestockRows = buildRestockRows();
+
+      const query = normalizeName($('#restockSearch').val());
+      const onlyNeeded = $('#restockOnlyNeeded').is(':checked');
+
+      const filteredRows = allScopedRestockRows.filter(r => {
+        if (onlyNeeded && !r.needsRestock) return false;
+        if (!query) return true;
+        return normalizeName(r.name).includes(query) || normalizeName(r.barcode).includes(query);
+      });
+
+      latestRestockRows = filteredRows;
+
+      const totalSold = filteredRows.reduce((s, r) => s + r.soldQty, 0);
+      const totalSuggest = filteredRows.reduce((s, r) => {
+        const defQty = r.suggestedOrder > 0 ? r.suggestedOrder : (r.stock <= 0 ? 1 : 0);
+        const qty = customRestockOrders.has(r.key) ? customRestockOrders.get(r.key) : defQty;
+        return s + qty;
+      }, 0);
+
+      $('#restockSummaryLine').html(
+        `الأصناف المعروضة: <b>${filteredRows.length}</b> | إجمالي المباع في الفترة: <b>${totalSold}</b> | إجمالي المقترح طلبه: <b>${totalSuggest}</b>`
+      );
+
+      if (filteredRows.length === 0) {
+        $('#restockListContainer').html('<p style="text-align:center; color:#777; font-size:13px;">لا توجد أصناف مطابقة لمعايير إعادة التعبئة.</p>');
+        renderVendorPOs();
+        return;
+      }
+
+      const html = filteredRows.map((r, idx) => {
+        const defaultOrder = r.suggestedOrder > 0 ? r.suggestedOrder : (r.stock <= 0 ? 1 : 0);
+        const orderVal = customRestockOrders.has(r.key) ? customRestockOrders.get(r.key) : defaultOrder;
+        const isCritical = r.stock <= 0;
+        return `
+          <div class="restock-row ${isCritical ? 'critical' : ''}" data-idx="${idx}">
+            <div>
+              <div style="font-weight:bold;">${escapeHtml(r.name)}</div>
+              <div class="restock-meta">
+                الكود: <b>${escapeHtml(r.barcode || 'N/A')}</b>
+                | الفئة: ${escapeHtml(r.category || UNCATEGORIZED_LABEL)}
+              </div>
+              <div class="restock-meta">
+                المباع: <b>${r.soldQty}</b> | المتبقي: <b>${r.stock}</b>
+                ${r.lastSale ? ` | آخر بيع: ${escapeHtml(r.lastSale)}` : ''}
+              </div>
+            </div>
+            <div class="restock-order-box">
+              <div style="font-size:11px; color:#007bff; font-weight:bold; margin-bottom:2px;">اطلب</div>
+              <input type="number" min="0" class="restock-order-input" value="${orderVal}" />
+            </div>
+          </div>`;
+      }).join('');
+
+      $('#restockListContainer').html(html);
+      renderVendorPOs();
+    }
+
+    function buildLastSupplierMap(historyRows) {
+      const map = new Map();
+      (historyRows || []).forEach(h => {
+        const act = String(h.action || '').toLowerCase();
+        const isBuy = act.includes('buy') || act.includes('شراء');
+        if (!isBuy) return;
+
+        const key = getMatchKey(h.barcode, h.itemName);
+        const prev = map.get(key);
+        if (!prev || (h.date && (!prev.date || h.date >= prev.date))) {
+          map.set(key, {
+            party: String(h.party || 'مورد غير محدد').trim() || 'مورد غير محدد',
+            cost: parseFloat(h.price) || 0,
+            date: h.date || ''
+          });
+        }
+      });
+      return map;
+    }
+
+    function renderVendorPOs() {
+      const card = $('#vendorPoCard');
+      const selectedCategory = $('#categoryFilterSelect').val();
+      if (!selectedCategory) {
+        card.hide();
+        return;
+      }
+
+      const scopedHistory = (rawHistoryData || []).filter(h => matchesSelectedCategory(h.category, selectedCategory));
+      const lastSupplierMap = buildLastSupplierMap(scopedHistory);
+
+      const byVendor = new Map();
+      (allScopedRestockRows || []).forEach(r => {
+        if (!matchesSelectedCategory(r.category, selectedCategory)) return;
+
+        const fallbackQty = r.suggestedOrder > 0 ? r.suggestedOrder : (r.stock <= 0 ? 1 : 0);
+        const orderQty = customRestockOrders.has(r.key) ? customRestockOrders.get(r.key) : fallbackQty;
+        if (orderQty <= 0) return;
+
+        const sup = lastSupplierMap.get(r.key) || { party: 'مورد غير محدد', cost: 0, date: '' };
+        const group = byVendor.get(sup.party) || { party: sup.party, estCost: 0, lines: [] };
+        group.estCost += orderQty * sup.cost;
+        group.lines.push({
+          name: r.name,
+          barcode: r.barcode || '',
+          orderQty,
+          cost: sup.cost,
+          stock: r.stock,
+          soldQty: r.soldQty
+        });
+        byVendor.set(sup.party, group);
+      });
+
+      latestVendorGroups = Array.from(byVendor.values()).sort((a, b) => b.estCost - a.estCost);
+      card.show();
+
+      if (!latestVendorGroups.length) {
+        $('#vendorPoSummary').text('');
+        $('#vendorPoList').html('<p style="text-align:center; color:#777; font-size:13px;">لا توجد طلبات موردين مقترحة حالياً.</p>');
+        return;
+      }
+
+      const totalEst = latestVendorGroups.reduce((s, g) => s + g.estCost, 0);
+      $('#vendorPoSummary').html(
+        `عدد الموردين: <b>${latestVendorGroups.length}</b> | التكلفة التقديرية الإجمالية: <b>$${totalEst.toFixed(2)}</b>`
+      );
+
+      $('#vendorPoList').html(latestVendorGroups.map((g, idx) => `
+        <div class="history-log-item" style="border-right: 4px solid #007bff;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-weight:bold;">
+            <span>${escapeHtml(g.party)} (${g.lines.length} صنف)</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="color:#007bff;">تقديري: $${g.estCost.toFixed(2)}</span>
+              <button type="button" class="check-card-btn" onclick="copySingleVendorPO(${idx})">نسخ واتساب</button>
+            </div>
+          </div>
+          <div style="font-size:12px; color:#444; margin-top:4px;">
+            ${g.lines.map(l => `• ${escapeHtml(l.name)}${l.barcode ? ` [${escapeHtml(l.barcode)}]` : ''} × <b>${l.orderQty}</b>`).join('<br>')}
+          </div>
+        </div>
+      `).join(''));
+    }
+
+    function formatVendorPoText(group) {
+      return `[${group.party}] (~$${group.estCost.toFixed(2)})\n` +
+        group.lines.map(l => `- ${l.name}${l.barcode ? ` (${l.barcode})` : ''}: ${l.orderQty}`).join('\n');
+    }
+
+    function copySingleVendorPO(index) {
+      const group = latestVendorGroups[index];
+      if (!group) return;
+      navigator.clipboard?.writeText(formatVendorPoText(group));
+      if (typeof swal === 'function') swal('تم النسخ', `تم نسخ طلب ${group.party} للواتساب`, 'success');
+    }
+
+    function copyVendorPOs() {
+      if (!latestVendorGroups.length) return;
+      const text = latestVendorGroups.map(formatVendorPoText).join('\n\n');
+      navigator.clipboard?.writeText(text);
+      if (typeof swal === 'function') swal('تم النسخ', 'تم نسخ أوامر الشراء للواتساب', 'success');
+    }
+
+    function getExportableRestockRows(options = {}) {
+      const { includeSearchFilter = false } = options;
+      const selectedCategory = $('#categoryFilterSelect').val();
+      const query = includeSearchFilter ? normalizeName($('#restockSearch').val()) : '';
+
+      return (allScopedRestockRows || [])
+        .filter(r => matchesSelectedCategory(r.category, selectedCategory))
+        .filter(r => {
+          if (!query) return true;
+          return normalizeName(r.name).includes(query) || normalizeName(r.barcode).includes(query);
+        })
+        .map(r => {
+          const fallbackQty = r.suggestedOrder > 0 ? r.suggestedOrder : (r.stock <= 0 ? 1 : 0);
+          const qty = customRestockOrders.has(r.key) ? customRestockOrders.get(r.key) : fallbackQty;
+          return { ...r, orderQty: qty };
+        });
+    }
+
+    function copyRestockList() {
+      const list = getExportableRestockRows({ includeSearchFilter: false }).filter(r => r.orderQty > 0);
+      if (!list.length) return;
+      const lines = list.map(r =>
+        `• ${r.name}${r.barcode ? ` [${r.barcode}]` : ''} — اطلب: ${r.orderQty} (مباع: ${r.soldQty}، متبقي: ${r.stock})`
+      );
+      const text = `قائمة إعادة التعبئة (${$('#activeTimelineBadge').text()}):\n` + lines.join('\n');
+      navigator.clipboard?.writeText(text);
+      if (typeof swal === 'function') swal('تم النسخ', 'تم نسخ قائمة إعادة التعبئة للواتساب', 'success');
+    }
+
+    function exportRestockCsv() {
+      const list = getExportableRestockRows({ includeSearchFilter: false });
+      if (!list.length) return;
+      const headers = ['Barcode', 'ItemName', 'Category', 'SoldQty', 'CurrentStock', 'LastSale', 'OrderQty'];
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = [
+        headers.join(','),
+        ...list.map(r => [r.barcode, r.name, r.category || UNCATEGORIZED_LABEL, r.soldQty, r.stock, r.lastSale, r.orderQty].map(esc).join(','))
+      ].join('\n');
+
+      const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `phonezone-restock-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function setAuditFilter(mode, btnEl) {
+      auditFilterMode = mode;
+      $('#auditQueueCard .timeline-btn').removeClass('active');
+      if (btnEl) $(btnEl).addClass('active');
+      renderAuditQueue();
+    }
+
+    function renderAuditQueue() {
+      const cards = $('.invoice-card.itemInTable');
+      const card = $('#auditQueueCard');
+      if (!cards.length) {
+        card.hide();
+        return;
+      }
+
+      let uncheckedCount = 0;
+      let editedCount = 0;
+      const rows = [];
+
+      cards.each(function(idx) {
+        const $c = $(this);
+        const isChecked = $c.hasClass('checked-card');
+        if (!isChecked) uncheckedCount++;
+
+        const qtyEl = $c.find('.item-qty');
+        const origQty = parseFloat(qtyEl.attr('data-original')) || 0;
+        const currQty = parseFloat(qtyEl.val()) || 0;
+        const diff = currQty - origQty;
+        const isEdited = diff !== 0 || $c.find('.card-updatedFlag').text().trim() === 'updated';
+        if (isEdited) editedCount++;
+
+        const name = $c.find('.item-name').val().trim() || $c.find('.card-barcode').text().trim();
+        const barcode = $c.find('.card-barcode').text().trim();
+
+        if (auditFilterMode === 'edited' && !isEdited) return;
+        if (auditFilterMode === 'unchecked' && isChecked) return;
+
+        rows.push({ idx, name, barcode, origQty, currQty, diff, isChecked, isEdited });
+      });
+
+      $('#auditStatsBar').html(
+        `إجمالي البطاقات: <b>${cards.length}</b> | معدّلة: <b>${editedCount}</b> | غير مدقّقة: <b>${uncheckedCount}</b>`
+      );
+
+      $('#auditQueueList').html(rows.length ? rows.map(r => `
+        <div class="history-log-item" style="border-right:4px solid ${r.diff !== 0 ? '#007bff' : (r.isChecked ? '#28a745' : '#ffc107')}; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <div style="font-weight:bold;">${escapeHtml(r.name)} ${r.isChecked ? '✓' : '⏳'}</div>
+            <div style="font-size:12px; color:#555;">الكود: ${escapeHtml(r.barcode || 'N/A')} | ${r.origQty} ← <b>${r.currQty}</b></div>
+          </div>
+          <div style="font-weight:bold; color:${r.diff > 0 ? '#28a745' : (r.diff < 0 ? '#dc3545' : '#666')};">
+            ${r.diff > 0 ? '+' : ''}${r.diff}
+          </div>
+        </div>
+      `).join('') : '<p style="text-align:center; color:#777; font-size:13px;">لا توجد عناصر مطابقة للفلتر الحالي.</p>');
+
+      card.show();
+    }
+
     function checkZeroStock(card) {
-      let qty = parseFloat(card.find('.item-qty').val());
-      if (qty === 0) {
+      const qty = parseFloat(card.find('.item-qty').val());
+      if (!Number.isFinite(qty) || qty <= 0) {
         card.addClass('zero-stock-card');
       } else {
         card.removeClass('zero-stock-card');
@@ -554,49 +1696,42 @@
     }
 
     function toggleCheckCard(btn) {
-      let card = btn.closest('.invoice-card');
+      const card = btn.closest('.invoice-card');
       card.toggleClass('checked-card');
-      if (card.hasClass('checked-card')) {
-        btn.text('✓ تم');
-      } else {
-        btn.text('✓ تدقيق');
-      }
+      btn.text(card.hasClass('checked-card') ? '✓ تم' : '✓ تدقيق');
+      renderAuditQueue();
     }
 
     function renderCategoryHistory(historyArray) {
-      let container = $('#catHistoryLogContainer');
+      const container = $('#catHistoryLogContainer');
       container.empty();
 
       if (!historyArray || historyArray.length === 0) {
-        container.html('<p style="text-align: center; color: #777; font-size: 13px;">لا توجد حركات تاريخية لهذه الفئة.</p>');
+        container.html('<p style="text-align: center; color: #777; font-size: 13px;">لا توجد حركات تاريخية لهذه الفئة ضمن الفترة المحددة.</p>');
         $('#catHistoryTotalsBox').hide();
         return;
       }
 
-      // Sort client-side: most recent first
-      historyArray.sort(function(a, b) {
-        let dateA = new Date(a.date || a.timestamp || 0);
-        let dateB = new Date(b.date || b.timestamp || 0);
-        return dateB - dateA;
-      });
+      const sorted = [...historyArray].sort((a, b) => (parseLogDate(b) || new Date(0)) - (parseLogDate(a) || new Date(0)));
 
       let totalBuy = 0;
       let totalSale = 0;
       let totalProfit = 0;
       let html = '';
 
-      historyArray.forEach(log => {
-        let isBuy = (log.action && log.action.includes('Buy'));
-        let badgeColor = isBuy ? '#28a745' : '#dc3545';
-        let qtyVal = Math.abs(parseFloat(log.quantity) || 0);
-        let qtySign = isBuy ? `+${qtyVal}` : `-${qtyVal}`;
+      sorted.forEach(log => {
+        const actionStr = String(log.action || '').toLowerCase();
+        const isBuy = actionStr.includes('buy') || actionStr.includes('شراء');
+        const badgeColor = isBuy ? '#28a745' : '#dc3545';
+        const qtyVal = Math.abs(parseFloat(log.quantity) || 0);
+        const qtySign = isBuy ? `+${qtyVal}` : `-${qtyVal}`;
 
-        let costPrice = parseFloat(log.price || 0);
-        let salePrice = parseFloat(log.salePrice || 0);
-        
-        let tCost = qtyVal * costPrice;
-        let tSale = qtyVal * salePrice;
-        let profit = isBuy ? 0 : (tSale - tCost);
+        const costPrice = parseFloat(log.price) || 0;
+        const salePrice = parseFloat(log.salePrice) || 0;
+        const tCost = qtyVal * costPrice;
+        const tSale = qtyVal * salePrice;
+        const profit = isBuy ? 0 : (tSale - tCost);
+        const marginPct = (!isBuy && tSale > 0) ? ((profit / tSale) * 100) : 0;
 
         if (isBuy) {
           totalBuy += tCost;
@@ -605,101 +1740,78 @@
           totalProfit += profit;
         }
 
-        let profitStyle = profit >= 0 ? 'color: #28a745;' : 'color: #dc3545;';
+        const profitStyle = profit >= 0 ? 'color: #28a745;' : 'color: #dc3545;';
 
         html += `
-          <div class="history-log-item" style="border-right: 4px solid ${badgeColor}; padding: 10px; margin-bottom: 8px; background: #f9f9f9; border-radius: 6px;">
+          <div class="history-log-item" style="border-right: 4px solid ${badgeColor};">
             <div style="display: flex; justify-content: space-between; font-weight: bold;">
-              <span>${log.itemName || 'عنصر'} (${isBuy ? 'شراء' : 'بيع'})</span>
+              <span>${escapeHtml(log.itemName || 'عنصر')} (${isBuy ? 'شراء' : 'بيع'})</span>
               <span style="color: ${badgeColor};">${qtySign} قطعة</span>
             </div>
             <div style="font-size: 12px; color: #444; margin-top: 4px;">
-              الطرف: ${log.party || 'محل'} | التاريخ: ${log.date || 'غير محدد'}
+              ${log.barcode ? `الكود: ${escapeHtml(log.barcode)} | ` : ''}الفئة: ${escapeHtml(log.category || UNCATEGORIZED_LABEL)} | الطرف: ${escapeHtml(log.party || 'محل')} | التاريخ: ${escapeHtml(log.date || 'غير محدد')}
             </div>
             <div style="font-size: 12px; color: #666; margin-top: 2px; display: flex; justify-content: space-between;">
               <span>التكلفة: $${tCost.toFixed(2)} | المبيع: $${tSale.toFixed(2)}</span>
-              ${!isBuy ? `<span style="font-weight: bold; ${profitStyle}">الربح: $${profit.toFixed(2)}</span>` : ''}
+              ${!isBuy ? `<span style="font-weight: bold; ${profitStyle}">الربح: $${profit.toFixed(2)} (${marginPct.toFixed(1)}%)</span>` : ''}
             </div>
-          </div>
-        `;
+          </div>`;
       });
+
+      const blendedMarginPct = totalSale > 0 ? ((totalProfit / totalSale) * 100) : 0;
 
       $('#catBuyTotal').text(totalBuy.toFixed(2) + ' $');
       $('#catSaleTotal').text(totalSale.toFixed(2) + ' $');
-      $('#catProfitTotal').text(totalProfit.toFixed(2) + ' $');
+      $('#catProfitTotal').text(totalProfit.toFixed(2) + ' $').css('color', totalProfit >= 0 ? '#007bff' : '#dc3545');
+      $('#catMarginPct').text(blendedMarginPct.toFixed(1) + '%').css('color', blendedMarginPct >= 0 ? '#007bff' : '#dc3545');
       $('#catHistoryTotalsBox').show();
       container.html(html);
     }
 
     $(document).on('input change', '.invoiceElement, .item-price, .item-sale-price, .item-category, .item-name, .item-qty', function () {
-      let card = $(this).closest('.invoice-card');
-      
-      // Mark as updated when any input/change happens
-      card.find('.card-updatedFlag').text("updated");
+      const card = $(this).closest('.invoice-card');
+      card.find('.card-updatedFlag').text('updated');
 
-      // Calculate subtotal
-      let salePrice = parseFloat(card.find('.item-sale-price').val()) || 0;
-      let qty = parseFloat(card.find('.item-qty').val()) || 0;
-      let subtotal = salePrice * qty;
+      const costPrice = parseFloat(card.find('.item-price').val()) || 0;
+      const salePrice = parseFloat(card.find('.item-sale-price').val()) || 0;
+      const qty = parseFloat(card.find('.item-qty').val()) || 0;
+      const unitProfit = salePrice - costPrice;
+      const unitMargin = salePrice > 0 ? ((unitProfit / salePrice) * 100).toFixed(1) : '0.0';
 
-      // Update UI subtotal and zero-stock styling
-      card.find('.subtotal-display').text(subtotal.toFixed(2));
-      if (typeof checkZeroStock === 'function') {
-        checkZeroStock(card);
-      }
+      card.find('.unit-profit-display')
+        .text(`${unitProfit.toFixed(2)} $ (${unitMargin}%)`)
+        .css('color', unitProfit >= 0 ? '#28a745' : '#dc3545');
+      card.find('.subtotal-display').text((salePrice * qty).toFixed(2));
 
-      // Recalculate invoice totals once
+      checkZeroStock(card);
       updateTotalInvoice();
     });
 
     function getLocationSelectOptions(arrayOfLocations) {
-      let html = `<option value="غير محدد ">غير محدد</option>`;
+      let html = `<option value="غير محدد">غير محدد</option>`;
       for (let i = 0; i < arrayOfLocations.length; i++) {
-        html += `<option value="${arrayOfLocations[i].name}">${arrayOfLocations[i].name}</option>`;
+        const locName = arrayOfLocations[i] && arrayOfLocations[i].name;
+        if (locName) html += `<option value="${escapeHtml(locName)}">${escapeHtml(locName)}</option>`;
       }
-      document.getElementById("location").innerHTML = html;
-    }
-
-    if ("geolocation" in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        position => {
-          console.log("Latitude: " + position.coords.latitude);
-          console.log("Longitude: " + position.coords.longitude);
-        },
-        error => {
-          console.error("Geolocation permission denied: " + error.message);
-        }
-      );
+      document.getElementById('location').innerHTML = html;
     }
 
     $(document).ready(function() {
-      checkData();
+      if (typeof checkData === 'function') checkData();
       getSalesSheetJson();
-
-      $('.myradio').click(function() {
-        if ($(this).attr('id') == "newCustomerToggel") {
-          $(".newCustomer").show();
-          $(".oldCustomer").hide();
-        } else {
-          $(".newCustomer").show();
-          $(".oldCustomer").show();
-        }
-        $('.myradio').removeClass('myactive');
-        $(this).addClass('myactive');
-      });
     });
 
     function changeLocHandler(a) {
-      $("#customerSelect").val([]);
-      let valtoHide = a.find(":selected").attr('value');
-      $("#customerSelect option").hide();
-      $("#customerSelect option[location='" + valtoHide + "']").show();
+      $('#customerSelect').val([]);
+      const valToHide = a.find(':selected').attr('value');
+      $('#customerSelect option').hide();
+      $(`#customerSelect option[location="${valToHide}"]`).show();
 
-      if ($('#location').prop('selectedIndex') == 0) {
-        $("#customerSelect option").show();
-        $("#newLocation").prop('disabled', false).val('');
+      if ($('#location').prop('selectedIndex') === 0) {
+        $('#customerSelect option').show();
+        $('#newLocation').prop('disabled', false).val('');
       } else {
-        $("#newLocation").prop('disabled', true).val(valtoHide);
+        $('#newLocation').prop('disabled', true).val(valToHide);
       }
     }
 
@@ -707,119 +1819,128 @@
     let fixedProfitw = 6, fixedProfitr = 6, fixedProfitb = 6;
 
     function selectCustomerHandler(a) {
-      $("#newLocation").prop('disabled', true).val(a.find(":selected").attr('location'));
+      const sel = a.find(':selected');
+      $('#newLocation').prop('disabled', true).val(sel.attr('location'));
       oldCustomerBool = true;
-      $("#customerName").val(a.find(":selected").attr('value')).prop('disabled', true);
-      $("#customerPhone").val(a.find(":selected").attr('phone')).prop('disabled', true);
-
-      if (oldCustomerBool) {
-        fixedProfitw = a.find(":selected").attr('fpw') * 1;
-        fixedProfitr = a.find(":selected").attr('fpr') * 1;
-        fixedProfitb = a.find(":selected").attr('fpb') * 1;
-      }
+      $('#customerName').val(sel.attr('value')).prop('disabled', true);
+      $('#customerPhone').val(sel.attr('phone')).prop('disabled', true);
+      fixedProfitw = (sel.attr('fpw') || 6) * 1;
+      fixedProfitr = (sel.attr('fpr') || 6) * 1;
+      fixedProfitb = (sel.attr('fpb') || 6) * 1;
     }
 
-    function clearCustomerSelect() {
-      oldCustomerBool = false;
-      $('#customerSelect').prop('selectedIndex', -1);
-      $("#customerName").val('').prop('disabled', false);
-      $("#customerPhone").val('').prop('disabled', false);
-      $("#newLocation").val('').prop('disabled', false);
-    }
-
-    const a2e = s => s.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    const a2e = s => String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 
     function removeItem(btn) {
-      btn.closest('.invoice-card').remove(); 
-      updateTotalInvoice();      
+      btn.closest('.invoice-card').remove();
+      updateTotalInvoice();
     }
 
     let invoiceObject = [];
-    let invoiceText = ``;
+    let invoiceText = '';
 
     function updateTotalInvoice() {
       invoiceObject = [];
-      invoiceText = ``;
+      invoiceText = '';
       let totalCostSum = 0;
       let totalSaleSum = 0;
-      
+
       $('.invoice-card.itemInTable').each(function() {
-        let card = $(this);
-        let qtyInput = card.find('.item-qty');
-        
-        let currentQty = parseFloat(qtyInput.val()) || 0;
-        let originalQty = parseFloat(qtyInput.attr('data-original')) || 0;
-        let diff = currentQty - originalQty; // Net quantity difference
+        const card = $(this);
+        const qtyInput = card.find('.item-qty');
+        const currentQty = parseFloat(qtyInput.val()) || 0;
+        const originalQty = parseFloat(qtyInput.attr('data-original')) || 0;
+        const diff = currentQty - originalQty;
+        const costPrice = parseFloat(card.find('.item-price').val()) || 0;
+        const salePrice = parseFloat(card.find('.item-sale-price').val()) || 0;
+        const retailSubtotal = salePrice * currentQty;
 
-        let costPrice = parseFloat(card.find('.item-price').val()) || 0;
-        let salePrice = parseFloat(card.find('.item-sale-price').val()) || 0;
-        let retailSubtotal = parseFloat(card.find('.subtotal-display').text()) || (salePrice * currentQty);
+        card.find('.subtotal-display').text(retailSubtotal.toFixed(2));
 
-        let rowItem = {
-          barcode: card.find('.card-barcode').text().replace(/&nbsp;/g, ' '),
-          type: card.find('.item-name').val().replace(/&nbsp;/g, ' '),
+        const rowItem = {
+          barcode: card.find('.card-barcode').text().trim(),
+          type: card.find('.item-name').val().trim(),
           priceBox: salePrice,
           quantity: diff,
           totalPrice: retailSubtotal.toFixed(2),
           averageCost: costPrice,
           newitem: card.find('.card-newitem').text(),
           updated: card.find('.card-updatedFlag').text(),
-          category: card.find('.item-category').val(),
+          category: card.find('.item-category').val()
         };
 
         invoiceObject.push(rowItem);
-        totalCostSum += (costPrice * currentQty);
+        totalCostSum += costPrice * currentQty;
         totalSaleSum += retailSubtotal;
-
-        invoiceText += rowItem.type + " التغيير في الكمية : " + rowItem.quantity + " إجمالي المبيع : " + rowItem.totalPrice + "$\n";
+        invoiceText += `${rowItem.type} التغيير في الكمية : ${rowItem.quantity} إجمالي المبيع : ${rowItem.totalPrice}$\n`;
       });
 
-      $("#totalCostSumSpan").html(totalCostSum.toFixed(2));
-      $("#totalSaleSumSpan").html(totalSaleSum.toFixed(2));
-      $("#totalSumInvoiceLiraSpan").html((totalSaleSum * 90000).toLocaleString());
-      $("#totalSumInvoiceServer").val(totalSaleSum.toFixed(2));
+      const totalProfitSum = totalSaleSum - totalCostSum;
+      const totalMarginPct = totalSaleSum > 0 ? ((totalProfitSum / totalSaleSum) * 100) : 0;
+
+      $('#totalCostSumSpan').text(totalCostSum.toFixed(2));
+      $('#totalSaleSumSpan').text(totalSaleSum.toFixed(2));
+      $('#totalProfitSumSpan').text(totalProfitSum.toFixed(2) + ' $').css('color', totalProfitSum >= 0 ? '#007bff' : '#dc3545');
+      $('#totalMarginPctSpan').text(totalMarginPct.toFixed(1) + '%').css('color', totalMarginPct >= 0 ? '#007bff' : '#dc3545');
+      $('#totalSumInvoiceLiraSpan').text((totalSaleSum * 90000).toLocaleString());
+      $('#totalSumInvoiceServer').val(totalSaleSum.toFixed(2));
+      $('#totalProfitServer').val(totalProfitSum.toFixed(2));
+      $('#totalMarginPctServer').val(totalMarginPct.toFixed(1));
+
+      renderAuditQueue();
+    }
+
+    function formatWhatsAppPhone(rawPhone) {
+      const digits = a2e(rawPhone).replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('961')) return digits;
+      return '961' + digits.replace(/^0+/, '');
     }
 
     function openWhatsApp() {
-      const phoneNumber = $("#customerPhone").val();
-      const message = "Hello!";
-      const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
-      window.open(url, "_blank");
+      const waPhone = formatWhatsAppPhone($('#customerPhone').val());
+      const url = waPhone
+        ? `https://wa.me/${waPhone}?text=${encodeURIComponent('Hello!')}`
+        : 'https://wa.me/';
+      window.open(url, '_blank');
     }
 
     function openMaps() {
-      const url = `https://www.google.com/maps`;
-      window.open(url, "_blank");
+      window.open('https://www.google.com/maps', '_blank');
     }
 
     function onSuccess() {
-      let number = a2e($("#customerPhone").val());
-      let wNumber = "+961" + Number(number);
-      let text = `تقرير جرد المخزون والتسعير :\n---------------------------\n${invoiceText}\n---------------------------\nإجمالي سعر المبيع : ${$("#totalSaleSumSpan").html()} $\nإجمالي التكلفة : ${$("#totalCostSumSpan").html()} $\n---------------------------`;
+      const waPhone = formatWhatsAppPhone($('#customerPhone').val());
+      const text = `تقرير جرد المخزون والتسعير :\n---------------------------\n${invoiceText}\n---------------------------\nإجمالي سعر المبيع : ${$('#totalSaleSumSpan').text()} $\nإجمالي التكلفة : ${$('#totalCostSumSpan').text()} $\nالربح المتوقع : ${$('#totalProfitSumSpan').text()}\nنسبة الهامش : ${$('#totalMarginPctSpan').text()}\n---------------------------`;
+
+      const finish = () => window.location.reload();
+
+      if (typeof swal !== 'function') {
+        finish();
+        return;
+      }
 
       swal({
         title: 'نجح',
-        text: ' تمت العملية بنجاح، شكرا لك\n' + invoiceText,
-        icon: "success",
+        text: 'تمت العملية بنجاح، شكرا لك\n' + invoiceText,
+        icon: 'success',
         closeOnClickOutside: false,
         closeOnEsc: false,
-        buttons: { cancel: "أغلقه", confirm: " أرسل رسالة" },
-      }).then((willSend) => {
-        if (willSend) {
-          window.open('https://wa.me/' + wNumber + '?text=' + encodeURIComponent(text), '_blank');
-          reLoad();
-        } else {
-          reLoad();
+        buttons: { cancel: 'أغلقه', confirm: 'أرسل رسالة' }
+      }).then(willSend => {
+        if (willSend && waPhone) {
+          window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`, '_blank');
         }
+        finish();
       });
     }
 
     function geoFindMe(form) {
-      $(".save").prop('disabled', true);
-      
-      let objToSave = {
+      $('.save, .save-btn-mobile').prop('disabled', true);
+
+      const objToSave = {
         method: 'checkStock',
-        e: typeof id !== 'undefined' ? id : '',
+        e: getSheetIdSafe(),
         arrayOfItems: invoiceObject,
         alt: form.alt.value || '',
         longi: form.long.value || '',
@@ -827,6 +1948,11 @@
         phone: a2e(form.customerPhone.value),
         location: form.newLocation.value,
         totalHiddenBankAccount: form.totalSumInvoiceServer.value,
+        totalProfit: form.totalProfitServer.value,
+        totalMarginPct: form.totalMarginPctServer.value,
+        timelineRange: currentTimeline.range,
+        timelineStart: $('#timelineStartDate').val() || '',
+        timelineEnd: $('#timelineEndDate').val() || '',
         vanNumber: typeof user !== 'undefined' ? user : 'van1',
         oldCustomer: oldCustomerBool,
         jsTs: Date.now().toString()
@@ -834,15 +1960,11 @@
 
       if (navigator.onLine) {
         if (typeof sendRequest === 'function') sendRequest(objToSave);
-      } else {
-        if (typeof saveRequest === 'function') saveRequest(objToSave);
+      } else if (typeof saveRequest === 'function') {
+        saveRequest(objToSave);
       }
 
       onSuccess();
-    }
-
-    function reLoad() {
-      window.location.reload();
     }
   </script>
 </body>
