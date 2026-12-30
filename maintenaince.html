@@ -136,6 +136,36 @@
       color: #fff;
     }
 
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin: 8px 0 12px;
+    }
+
+    .filter-chip {
+      border: 1px solid #28a745;
+      background: #ffffff;
+      color: #1e7e34;
+      border-radius: 20px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: #28a745;
+      color: #ffffff;
+    }
+
+    .filter-chip.toggle-delivered.active {
+      background: #6c757d;
+      border-color: #6c757d;
+      color: #ffffff;
+    }
+
     .part-line {
       background: #f8f9fa;
       border: 1px solid #e9ecef;
@@ -413,6 +443,15 @@
     </div>
 
     <h3 style="font-weight: bold; margin-top: 16px;">بطاقات الصيانة المتابعة</h3>
+    <div id="statusFilterBar" class="filter-bar">
+      <button type="button" class="filter-chip active" data-status="ALL" onclick="setStatusFilter('ALL')">الكل</button>
+      <button type="button" class="filter-chip" data-status="Pending" onclick="setStatusFilter('Pending')">Pending</button>
+      <button type="button" class="filter-chip" data-status="In Progress" onclick="setStatusFilter('In Progress')">In Progress</button>
+      <button type="button" class="filter-chip" data-status="Waiting for Parts" onclick="setStatusFilter('Waiting for Parts')">Waiting for Parts</button>
+      <button type="button" class="filter-chip" data-status="Ready" onclick="setStatusFilter('Ready')">Ready</button>
+      <button type="button" class="filter-chip" data-status="Delivered" onclick="setStatusFilter('Delivered')">Delivered</button>
+      <button type="button" id="toggleDeliveredBtn" class="filter-chip toggle-delivered" onclick="toggleHideDelivered()">إخفاء المسلمة</button>
+    </div>
     <div id="ticketsContainer"></div>
   </div>
 
@@ -455,6 +494,8 @@
     let activePresetIds = [];
     let selectedParts = [];
     let editingTicketId = null;
+    let activeStatusFilter = 'ALL';
+    let hideDeliveredTickets = false;
 
     const a2e = s => String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 
@@ -493,32 +534,25 @@
       const cachedRaw = localStorage.getItem(CACHE_KEY);
       const cachedVersion = localStorage.getItem(VERSION_KEY);
 
-     /* if (cachedRaw) {
-        try {
-          processMaintenanceSheetData(JSON.parse(cachedRaw));
-        } catch (e) {
-          localStorage.removeItem(CACHE_KEY);
-          localStorage.removeItem(VERSION_KEY);
-        }
-      }*/
-
       fetch(BASE_URL + '&metaOnly=1')
         .then(res => res.json())
         .then(meta => {
-       //   if (!cachedRaw || !cachedVersion || String(meta.version) !== String(cachedVersion)) {
-            return fetch(BASE_URL)
-              .then(res => res.json())
-              .then(freshData => {
-                const newVersion = String(freshData.version || meta.version || '');
-                localStorage.setItem(CACHE_KEY, JSON.stringify(freshData));
-                localStorage.setItem(VERSION_KEY, newVersion);
-                processMaintenanceSheetData(freshData);
-              });
-       //  }
-          $(".loading").hide();
+          return fetch(BASE_URL)
+            .then(res => res.json())
+            .then(freshData => {
+              const newVersion = String(freshData.version || meta.version || '');
+              localStorage.setItem(CACHE_KEY, JSON.stringify(freshData));
+              localStorage.setItem(VERSION_KEY, newVersion);
+              processMaintenanceSheetData(freshData);
+            });
         })
         .catch(err => {
           console.log('Hash check failed, keeping cached data:', err);
+          if (cachedRaw) {
+            try {
+              processMaintenanceSheetData(JSON.parse(cachedRaw));
+            } catch (_) {}
+          }
           $(".loading").hide();
         });
     }
@@ -739,117 +773,113 @@
       const dl = document.getElementById('sparePartsList');
       dl.innerHTML = '';
       items.forEach(part => {
-        if(part.category=="Maintenance" || part.category=="Screen Protection" ){
-         
-        const opt = document.createElement('option');
-        opt.value = String(part.type || '').replace(/&nbsp;/g, ' ');
-        const cnt = getStockQty(part);
-        opt.innerText = `مبيع: $${part.averageCost || 0} | تكلفة: $${part.cost || 0} | مخزون: ${cnt}`;
-        dl.appendChild(opt);
-         
+        if (part.category == "Maintenance" || part.category == "Screen Protection") {
+          const opt = document.createElement('option');
+          opt.value = String(part.type || '').replace(/&nbsp;/g, ' ');
+          const cnt = getStockQty(part);
+          opt.innerText = `مبيع: $${part.averageCost || 0} | تكلفة: $${part.cost || 0} | مخزون: ${cnt}`;
+          dl.appendChild(opt);
         }
       });
     }
 
-   function addPartObject(partObj) {
-  const useStock = Boolean(partObj.inStock);
-  const existing = selectedParts.find(x =>
-    x.barcode === partObj.barcode &&
-    x.name === partObj.name &&
-    Boolean(x.inStock) === useStock
-  );
-  if (existing) {
-    existing.qty += (parseFloat(partObj.qty) || 1);
-  } else {
-    selectedParts.push({
-      barcode: partObj.barcode || 'CUSTOM',
-      name: partObj.name,
-      qty: parseFloat(partObj.qty) || 1,
-      unitCost: parseFloat(partObj.unitCost) || 0,
-      unitPrice: parseFloat(partObj.unitPrice) || 0,
-      inStock: useStock,
-      supplier: useStock ? '' : String(partObj.supplier || '')
-    });
-  }
-}
+    function addPartObject(partObj) {
+      const useStock = Boolean(partObj.inStock);
+      const existing = selectedParts.find(x =>
+        x.barcode === partObj.barcode &&
+        x.name === partObj.name &&
+        Boolean(x.inStock) === useStock
+      );
+      if (existing) {
+        existing.qty += (parseFloat(partObj.qty) || 1);
+      } else {
+        selectedParts.push({
+          barcode: partObj.barcode || 'CUSTOM',
+          name: partObj.name,
+          qty: parseFloat(partObj.qty) || 1,
+          unitCost: parseFloat(partObj.unitCost) || 0,
+          unitPrice: parseFloat(partObj.unitPrice) || 0,
+          inStock: useStock,
+          supplier: useStock ? '' : String(partObj.supplier || '')
+        });
+      }
+    }
 
     function addPartFromSearch(preferStock) {
-  const q = $('#partSearchInput').val().trim();
-  if (!q) return;
-  const qLower = q.toLowerCase();
+      const q = $('#partSearchInput').val().trim();
+      if (!q) return;
+      const qLower = q.toLowerCase();
 
-  const matched = items.find(p =>
-    (p.barcode && String(p.barcode).toLowerCase() === qLower) ||
-    (p.type && String(p.type).replace(/&nbsp;/g, ' ').toLowerCase() === qLower)
-  );
+      const matched = items.find(p =>
+        (p.barcode && String(p.barcode).toLowerCase() === qLower) ||
+        (p.type && String(p.type).replace(/&nbsp;/g, ' ').toLowerCase() === qLower)
+      );
 
-  // If user clicked "+ بالمخزون" (preferStock === true), treat as in-stock / from storage
-  // If user clicked "+ طلب خاص" (preferStock === false), treat as special order / out of stock
-  const isFromStorage = Boolean(preferStock);
+      const isFromStorage = Boolean(preferStock);
 
-  addPartObject({
-    barcode: matched ? matched.barcode : (isFromStorage ? 'STOCK' : 'ON-DEMAND'),
-    name: matched ? String(matched.type || '').replace(/&nbsp;/g, ' ') : q,
-    qty: 1,
-    unitCost: matched ? (parseFloat(matched.cost) || 0) : 0,
-    unitPrice: matched ? (parseFloat(matched.averageCost) || 0) : 0,
-    inStock: isFromStorage,
-    supplier: ''
-  });
+      addPartObject({
+        barcode: matched ? matched.barcode : (isFromStorage ? 'STOCK' : 'ON-DEMAND'),
+        name: matched ? String(matched.type || '').replace(/&nbsp;/g, ' ') : q,
+        qty: 1,
+        unitCost: matched ? (parseFloat(matched.cost) || 0) : 0,
+        unitPrice: matched ? (parseFloat(matched.averageCost) || 0) : 0,
+        inStock: isFromStorage,
+        supplier: ''
+      });
 
-  $('#partSearchInput').val('');
-  renderSelectedParts();
-  recalculateEstimate();
-}
+      $('#partSearchInput').val('');
+      renderSelectedParts();
+      recalculateEstimate();
+    }
 
     function renderSelectedParts() {
-  const container = $('#selectedPartsContainer').empty();
-  selectedParts.forEach((p, idx) => {
-    const badge = p.inStock
-      ? '<span class="badge-stock badge-in-stock">من المخزون</span>'
-      : '<span class="badge-stock badge-ondemand">طلب خاص / غير مخزن</span>';
+      const container = $('#selectedPartsContainer').empty();
+      selectedParts.forEach((p, idx) => {
+        const badge = p.inStock
+          ? '<span class="badge-stock badge-in-stock">من المخزون</span>'
+          : '<span class="badge-stock badge-ondemand">طلب خاص / غير مخزن</span>';
 
-   const supplierHtml = !p.inStock
-  ? `
-    <div class="part-line-controls" style="margin-top: 6px;">
-      <span>المورد:</span>
-      <input
-        type="text"
-        class="rtl-text"
-        style="flex: 1; height: 32px; padding: 2px 8px; font-size: 12px;"
-        placeholder="اسم المورد أو المحل..."
-        value="${String(p.supplier || '').replace(/"/g, '&quot;')}"
-        oninput="updatePartSupplier(${idx}, this.value)"
-      />
-    </div>
-  `
-  : '';
+        const supplierHtml = !p.inStock
+          ? `
+            <div class="part-line-controls" style="margin-top: 6px;">
+              <span>المورد:</span>
+              <input
+                type="text"
+                class="rtl-text"
+                style="flex: 1; height: 32px; padding: 2px 8px; font-size: 12px;"
+                placeholder="اسم المورد أو المحل..."
+                value="${String(p.supplier || '').replace(/"/g, '&quot;')}"
+                oninput="updatePartSupplier(${idx}, this.value)"
+              />
+            </div>
+          `
+          : '';
 
-    const row = $(`
-      <div class="part-line">
-        <div class="part-line-top">
-          <div><strong>${p.name}</strong> ${badge}</div>
-          <button type="button" class="btn btn-xs btn-danger" onclick="removePart(${idx})">✕</button>
-        </div>
-        <div class="part-line-controls">
-          <span>كمية:</span>
-          <input type="number" step="any" min="0" value="${p.qty}" onchange="updatePartField(${idx}, 'qty', this.value)" />
-          <span>تكلفة:</span>
-          <input type="number" step="any" min="0" value="${p.unitCost}" onchange="updatePartField(${idx}, 'unitCost', this.value)" />
-          <span>سعر:</span>
-          <input type="number" step="any" min="0" value="${p.unitPrice}" onchange="updatePartField(${idx}, 'unitPrice', this.value)" />
-        </div>
-        ${supplierHtml}
-      </div>
-    `);
-    container.append(row);
-  });
-}
+        const row = $(`
+          <div class="part-line">
+            <div class="part-line-top">
+              <div><strong>${p.name}</strong> ${badge}</div>
+              <button type="button" class="btn btn-xs btn-danger" onclick="removePart(${idx})">✕</button>
+            </div>
+            <div class="part-line-controls">
+              <span>كمية:</span>
+              <input type="number" step="any" min="0" value="${p.qty}" onchange="updatePartField(${idx}, 'qty', this.value)" />
+              <span>تكلفة:</span>
+              <input type="number" step="any" min="0" value="${p.unitCost}" onchange="updatePartField(${idx}, 'unitCost', this.value)" />
+              <span>سعر:</span>
+              <input type="number" step="any" min="0" value="${p.unitPrice}" onchange="updatePartField(${idx}, 'unitPrice', this.value)" />
+            </div>
+            ${supplierHtml}
+          </div>
+        `);
+        container.append(row);
+      });
+    }
 
-function updatePartSupplier(idx, val) {
-  if (!selectedParts[idx]) return;
-  selectedParts[idx].supplier = String(val || '');
-}
+    function updatePartSupplier(idx, val) {
+      if (!selectedParts[idx]) return;
+      selectedParts[idx].supplier = String(val || '');
+    }
 
     function updatePartField(idx, field, val) {
       selectedParts[idx][field] = parseFloat(val) || 0;
@@ -1069,47 +1099,47 @@ function updatePartSupplier(idx, val) {
       recalculateEstimate();
     }
 
- function updateStatus(ticketId, newStatus) {
-  const t = tickets.find(x => x.ticketId === ticketId);
-  if (!t) return;
+    function updateStatus(ticketId, newStatus) {
+      const t = tickets.find(x => x.ticketId === ticketId);
+      if (!t) return;
 
-  const nowIso = new Date().toISOString();
-  const prevStatus = t.status;
-  t.status = newStatus;
-  t.updatedAt = nowIso;
+      const nowIso = new Date().toISOString();
+      const prevStatus = t.status;
+      t.status = newStatus;
+      t.updatedAt = nowIso;
 
-  if (newStatus === 'In Progress' && !t.startedAt) t.startedAt = nowIso;
-  if (newStatus === 'Waiting for Parts' && !t.partsWaitAt) t.partsWaitAt = nowIso;
-  if (newStatus === 'Ready' && !t.readyAt) t.readyAt = nowIso;
-  if (newStatus === 'Delivered') {
-    if (!t.deliveredAt) t.deliveredAt = nowIso;
-    if (!t.finalTotal) t.finalTotal = t.estTotal || 0;
-  }
+      if (newStatus === 'In Progress' && !t.startedAt) t.startedAt = nowIso;
+      if (newStatus === 'Waiting for Parts' && !t.partsWaitAt) t.partsWaitAt = nowIso;
+      if (newStatus === 'Ready' && !t.readyAt) t.readyAt = nowIso;
+      if (newStatus === 'Delivered') {
+        if (!t.deliveredAt) t.deliveredAt = nowIso;
+        if (!t.finalTotal) t.finalTotal = t.estTotal || 0;
+      }
 
-  const payload = {
-    method: 'updateRepairStatus',
-    e: id,
-    ticketId: t.ticketId,
-    fromStatus: prevStatus,
-    toStatus: newStatus,
-    ticket: t,
-    name: t.customerName || '',
-    phone: t.customerPhone || '',
-    location: t.location || '',
-    cashBox: t.cashBox || 'CashDrawer',
-    vanNumber: typeof user !== 'undefined' ? user : 'van1',
-    jsTs: Date.now().toString()
-  };
+      const payload = {
+        method: 'updateRepairStatus',
+        e: id,
+        ticketId: t.ticketId,
+        fromStatus: prevStatus,
+        toStatus: newStatus,
+        ticket: t,
+        name: t.customerName || '',
+        phone: t.customerPhone || '',
+        location: t.location || '',
+        cashBox: t.cashBox || 'CashDrawer',
+        vanNumber: typeof user !== 'undefined' ? user : 'van1',
+        jsTs: Date.now().toString()
+      };
 
-  if (navigator.onLine) {
-    sendRequest(payload);
-  } else {
-    saveRequest(payload);
-  }
+      if (navigator.onLine) {
+        sendRequest(payload);
+      } else {
+        saveRequest(payload);
+      }
 
-  renderTickets();
-  renderMetrics();
-}
+      renderTickets();
+      renderMetrics();
+    }
 
     function renderMetrics() {
       let totalTickets = tickets.length;
@@ -1145,14 +1175,67 @@ function updatePartSupplier(idx, val) {
       `);
     }
 
+    function setStatusFilter(status) {
+      activeStatusFilter = status;
+      if (status === 'Delivered') {
+        hideDeliveredTickets = false;
+      }
+      renderTickets();
+    }
+
+    function toggleHideDelivered() {
+      hideDeliveredTickets = !hideDeliveredTickets;
+      if (hideDeliveredTickets && activeStatusFilter === 'Delivered') {
+        activeStatusFilter = 'ALL';
+      }
+      renderTickets();
+    }
+
+    function renderStatusFilterBar() {
+      const counts = { ALL: tickets.length };
+      tickets.forEach(t => {
+        const st = t.status || 'Pending';
+        counts[st] = (counts[st] || 0) + 1;
+      });
+
+      const labels = {
+        ALL: 'الكل',
+        Pending: 'Pending',
+        'In Progress': 'In Progress',
+        'Waiting for Parts': 'Waiting for Parts',
+        Ready: 'Ready',
+        Delivered: 'Delivered'
+      };
+
+      $('#statusFilterBar .filter-chip[data-status]').each(function () {
+        const st = $(this).attr('data-status');
+        const n = counts[st] || 0;
+        $(this).text(`${labels[st] || st} (${n})`);
+        $(this).toggleClass('active', st === activeStatusFilter);
+      });
+
+      const $delBtn = $('#toggleDeliveredBtn');
+      $delBtn.toggleClass('active', hideDeliveredTickets);
+      $delBtn.text(hideDeliveredTickets ? 'إظهار المسلمة' : 'إخفاء المسلمة');
+    }
+
     function renderTickets() {
+      renderStatusFilterBar();
       const container = $('#ticketsContainer').empty();
-      if (!tickets || tickets.length === 0) {
-        container.html('<p style="text-align:center; color:#666; padding:12px;">لا توجد بطاقات صيانة حالياً.</p>');
+
+      const visibleTickets = (tickets || []).filter(t => {
+        const st = t.status || 'Pending';
+        if (hideDeliveredTickets && st === 'Delivered') return false;
+        if (activeStatusFilter !== 'ALL' && st !== activeStatusFilter) return false;
+        return true;
+      });
+
+      if (visibleTickets.length === 0) {
+        container.html('<p style="text-align:center; color:#666; padding:12px;">لا توجد بطاقات صيانة مطابقة للفلتر الحالي.</p>');
         return;
       }
 
-      tickets.forEach(t => {
+      visibleTickets.forEach(t => {
         const cls = 'status-' + String(t.status || 'Pending').toLowerCase().replace(/\s+/g, '-');
         const revBadge = t.revisionCount > 0 ? ` (تعديل #${t.revisionCount})` : '';
         const card = $(`
@@ -1213,4 +1296,4 @@ function updatePartSupplier(idx, val) {
     });
   </script>
 </body>
-</html>
+</html> 

@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>نظرة عامة للمدير - PhoneZone</title>
+
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.2/css/bootstrap.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.4/jquery.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.2/js/bootstrap.min.js"></script>
+  <script src="app.js?t=3" defer></script>
+  <link rel="manifest" href="https://raw.githubusercontent.com/paulasmarbio-eng/PhoneShop/refs/heads/main/manifest.json">
+  <link rel="stylesheet" href="style.css?t=44" />
+
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #e5ffe5 !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #1f2937;
+      padding-bottom: 40px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .topbar h1 { margin: 0; font-size: 22px; font-weight: 800; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, input[type="date"], input[type="number"], input[type="text"], button, a.btn {
+      height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #28a745;
+      background: #fff; color: #1e7e34; font-weight: 700; text-decoration: none;
+      display: inline-flex; align-items: center; cursor: pointer; font-size: 13px;
+    }
+    input[type="date"], input[type="number"] { direction: ltr; color: #1f2937; }
+    input[type="text"] { color: #1f2937; }
+    button.primary { background: #28a745; color: #fff; }
+    .custom-dates { display: none; gap: 6px; align-items: center; }
+    .custom-dates.active { display: inline-flex; }
+    .grid-kpi {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px; margin-bottom: 14px;
+    }
+    .card {
+      background: #fff; border: 1px solid #c3e6cb; border-radius: 12px;
+      padding: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 14px;
+    }
+    .card.span-2 { grid-column: 1 / -1; }
+    .kpi-label { font-size: 12px; color: #555; font-weight: 700; }
+    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; color: #111827; }
+    .kpi-sub { font-size: 11px; color: #6b7280; margin-top: 2px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+    h2 { margin: 0 0 10px; font-size: 16px; font-weight: 700; border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 7px 6px; border-bottom: 1px solid #f0f0f0; text-align: right; }
+    th { color: #374151; background: #f4fbf6; }
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { background: #dcfce7; }
+    tfoot td {
+      background: #f0fdf4;
+      border-top: 2px solid #28a745;
+      font-weight: 800;
+      color: #111827;
+    }
+    .warn { color: #b91c1c; font-weight: 700; }
+    .ok { color: #15803d; font-weight: 700; }
+    .box-pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      background: #e8f5e9; color: #1b5e20; font-size: 12px; font-weight: 700;
+    }
+    .status-breakdown {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      margin-top: 10px; padding-top: 10px; border-top: 1px dashed #d1d5db;
+    }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      background: #f3f4f6; color: #1f2937; font-size: 12px; font-weight: 700;
+    }
+    .status-pill.delivered { background: #dcfce7; color: #166534; }
+    .status-pill.pending { background: #fef3c7; color: #92400e; }
+
+    /* Category summary table highlight */
+    tr.cat-maint-row td {
+      background: #dbeafe;
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+
+    /* Cash counter helper */
+    .counter-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 10px; font-weight: 800; font-size: 14px;
+    }
+    .denom-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px; margin-bottom: 12px;
+    }
+    .denom-item {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px;
+    }
+    .denom-item label {
+      display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px;
+    }
+    .denom-item input {
+      width: 100%; height: 34px; padding: 0 8px; font-size: 13px; border-radius: 6px;
+    }
+    .denom-sub { font-size: 11px; color: #64748b; margin-top: 3px; direction: ltr; text-align: left; }
+    .recon-summary {
+      background: #f4fbf6; border: 1px solid #c3e6cb; border-radius: 8px;
+      padding: 12px; font-size: 13px; margin-bottom: 10px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;
+    }
+    .recon-stat { background: #fff; border: 1px solid #dcfce7; border-radius: 8px; padding: 8px 10px; }
+    .recon-stat .lbl { font-size: 11px; color: #64748b; font-weight: 700; }
+    .recon-stat .val { font-size: 17px; font-weight: 800; margin-top: 2px; }
+    .action-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .action-row input[type="text"] { flex: 1; min-width: 220px; }
+    .submit-msg { margin-top: 8px; font-size: 12px; font-weight: 700; }
+  </style>
+</head>
+<body dir="rtl" class="body">
+  <div class="loading">
+    <div class="loader"></div>
+  </div>
+  <div id="fakeBox"><div id="navbar"></div></div>
+
+  <div class="wrap">
+    <div class="topbar">
+      <h1>نظرة عامة — CEO / مالك المحل</h1>
+      <div class="controls">
+        <select id="daysSelect" onchange="onRangeChange()">
+          <option value="7">آخر 7 أيام</option>
+          <option value="30" selected>آخر 30 يوم</option>
+          <option value="90">آخر 90 يوم</option>
+          <option value="this_month">هذا الشهر</option>
+          <option value="custom">مخصص</option>
+          <option value="0">كل الفترات</option>
+        </select>
+        <div id="customDatesBox" class="custom-dates">
+          <input type="date" id="startDate" onchange="loadOverview()" />
+          <span>إلى</span>
+          <input type="date" id="endDate" onchange="loadOverview()" />
+        </div>
+        <label style="font-size:13px; font-weight:700; display:flex; align-items:center; gap:4px; margin:0;">
+          <input type="checkbox" id="excludeNonMerch" onchange="loadOverview()" />
+          استبعاد alfa / maintenance
+        </label>
+        <button type="button" class="primary" onclick="loadOverview()">تحديث</button>
+        <a class="btn" href="adjustStockV4.html">الجرد والتعبئة</a>
+      </div>
+    </div>
+
+    <div id="statusLine" style="font-size:12px; color:#374151; margin-bottom:10px;">جاري التحميل...</div>
+
+    <div class="grid-kpi" id="kpiGrid"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>الصناديق (CashDrawer مقابل Wish)</h2>
+        <div id="cashBoxes"></div>
+      </div>
+      <div class="card">
+        <h2>الصيانة والديون والاحتياجات</h2>
+        <div id="opsSummary"></div>
+        <div id="ticketStatusCounts" class="status-breakdown"></div>
+      </div>
+
+      <div class="card span-2">
+        <div class="counter-header">
+          <h2 style="margin:0; border:0; padding:0;">مساعد عدّ الصندوق (CountCheck)</h2>
+          <select id="countBoxSelect" onchange="recalcCashCounter()" style="height:32px; font-size:12px;">
+            <option value="CashDrawer" selected>CashDrawer (H14)</option>
+            <option value="Wish">Wish</option>
+          </select>
+        </div>
+
+        <div class="denom-grid" id="denomGrid"></div>
+
+        <div class="recon-summary">
+          <div class="recon-stat">
+            <div class="lbl">المسجل في الصندوق (Listed)</div>
+            <div class="val" id="listedAmountDisplay">$0.00</div>
+          </div>
+          <div class="recon-stat">
+            <div class="lbl">العد الفعلي (Real Count)</div>
+            <div class="val ok" id="realAmountDisplay">$0.00</div>
+          </div>
+          <div class="recon-stat">
+            <div class="lbl">الفرق (Diff = Real - Listed)</div>
+            <div class="val" id="diffAmountDisplay">$0.00</div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <input type="text" id="countActionInput" placeholder="الإجراء المتخذ لتصحيح الفرق (مثال: تسوية عجز / إيداع / لا يوجد فرق)" />
+          <button type="button" class="primary" id="submitCountBtn" onclick="submitCountCheck()">إرسال إلى CountCheck</button>
+          <button type="button" onclick="resetCashCounter()">تصفير</button>
+        </div>
+        <div id="countSubmitMsg" class="submit-msg"></div>
+      </div>
+
+      <div class="card span-2">
+        <h2>ملخص الفئات (Sales K / Cost J / Profit)</h2>
+        <table id="categorySummaryTbl">
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="category" onclick="sortCategoryTable('category')">الفئة <span id="sortInd_category"></span></th>
+              <th class="sortable" data-sort="sales" onclick="sortCategoryTable('sales')">إجمالي المبيعات (K) <span id="sortInd_sales">▼</span></th>
+              <th class="sortable" data-sort="cost" onclick="sortCategoryTable('cost')">إجمالي التكلفة (J) <span id="sortInd_cost"></span></th>
+              <th class="sortable" data-sort="profit" onclick="sortCategoryTable('profit')">الربح (K - J) <span id="sortInd_profit"></span></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>الأكثر مبيعاً</h2>
+        <table id="topSellingTbl"><thead><tr><th>الصنف</th><th>الكمية</th><th>المبيعات</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="card">
+        <h2>مخزون راكد (نقد مجمّد حسب التكلفة)</h2>
+        <table id="deadStockTbl"><thead><tr><th>الصنف</th><th>المخزون</th><th>قيمة مجمّدة</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>آخر المشتريات (Buy)</h2>
+        <table id="buysTbl"><thead><tr><th>التاريخ</th><th>المورد</th><th>الصنف</th><th>الإجمالي</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="card">
+        <h2>آخر المصاريف (Expense)</h2>
+        <table id="expTbl"><thead><tr><th>التاريخ</th><th>البند</th><th>الفئة</th><th>القيمة</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>الأصول (Assets)</h2>
+        <table id="assetsTbl"><thead><tr><th>الأصل</th><th>الفئة</th><th>القيمة</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="card">
+        <h2>تنبيهات المخزون السالب / الصفري</h2>
+        <div id="stockAlerts"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE_URL = "https://script.google.com/macros/s/AKfycbxnVyT_evlaYhAcPZMElI_cAXAtedMp0fVa0IRPp5nScE7sdpmEwJDj2XzsXSV5ew2Xjw/exec";
+
+    const DENOMINATIONS = [
+      { key: "usd_100", label: "$100", rate: 100, sub: "× 100" },
+      { key: "usd_50", label: "$50", rate: 50, sub: "× 50" },
+      { key: "usd_20", label: "$20", rate: 20, sub: "× 20" },
+      { key: "usd_10", label: "$10", rate: 10, sub: "× 10" },
+      { key: "usd_5", label: "$5", rate: 5, sub: "× 5" },
+      { key: "usd_1", label: "$1", rate: 1, sub: "× 1" },
+      { key: "lbp_packet_100k", label: "رزمة 100,000 ل.ل", rate: 111.5349439, sub: "× 111.5349439" },
+      { key: "lbp_100k", label: "100,000 ل.ل", rate: 1.115349439, sub: "× 1.115349439" },
+      { key: "lbp_50k", label: "50,000 ل.ل", rate: 0.5576747195, sub: "× 0.5576747195" },
+      { key: "lbp_20k", label: "20,000 ل.ل", rate: 0.2230698878, sub: "× 0.2230698878" },
+      { key: "lbp_10k", label: "10,000 ل.ل", rate: 0.1115349439, sub: "× 0.1115349439" },
+      { key: "lbp_5k", label: "5,000 ل.ل", rate: 0.05576747195, sub: "× 0.05576747195" }
+    ];
+
+    const fmt = n => "$" + (Number(n) || 0).toFixed(2);
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+
+    let latestOverview = null;
+    let catSortKey = "sales";
+    let catSortDir = "desc";
+
+    function initDenomGrid() {
+      const grid = document.getElementById("denomGrid");
+      grid.innerHTML = DENOMINATIONS.map(d => `
+        <div class="denom-item">
+          <label for="denom_${d.key}">${esc(d.label)}</label>
+          <input type="number" min="0" step="any" id="denom_${d.key}" value="0" oninput="recalcCashCounter()" />
+          <div class="denom-sub" id="sub_${d.key}">$0.00 (${d.sub})</div>
+        </div>
+      `).join("");
+    }
+
+    function getListedAmountForSelectedBox() {
+      const box = document.getElementById("countBoxSelect").value;
+      const d = latestOverview || {};
+      const boxes = d.cashBoxTotals || { CashDrawer: {}, Wish: {} };
+
+      if (box === "CashDrawer") {
+        if (d.summaryH14 !== null && d.summaryH14 !== undefined) return Number(d.summaryH14) || 0;
+        if (boxes.CashDrawer && boxes.CashDrawer.H14 != null) return Number(boxes.CashDrawer.H14) || 0;
+        return 0;
+      }
+
+      const wishVals = Object.values(boxes.Wish || {}).filter(v => v !== null && v !== undefined);
+      return wishVals.length ? (Number(wishVals[0]) || 0) : 0;
+    }
+
+    function computeCounterBreakdown() {
+      let realAmount = 0;
+      const counts = {};
+
+      DENOMINATIONS.forEach(d => {
+        const el = document.getElementById(`denom_${d.key}`);
+        const qty = Math.max(0, Number(el && el.value) || 0);
+        const lineUsd = qty * d.rate;
+        realAmount += lineUsd;
+        counts[d.key] = qty;
+        const subEl = document.getElementById(`sub_${d.key}`);
+        if (subEl) subEl.textContent = `${fmt(lineUsd)} (${d.sub})`;
+      });
+
+      return { realAmount, counts };
+    }
+
+    function recalcCashCounter() {
+      const listed = getListedAmountForSelectedBox();
+      const { realAmount } = computeCounterBreakdown();
+      const diff = realAmount - listed;
+
+      document.getElementById("listedAmountDisplay").textContent = fmt(listed);
+      document.getElementById("realAmountDisplay").textContent = fmt(realAmount);
+
+      const diffEl = document.getElementById("diffAmountDisplay");
+      diffEl.textContent = (diff > 0 ? "+" : "") + fmt(diff);
+      diffEl.className = "val " + (Math.abs(diff) < 0.005 ? "ok" : "warn");
+
+      return { listed, realAmount, diff };
+    }
+
+    function resetCashCounter() {
+      DENOMINATIONS.forEach(d => {
+        const el = document.getElementById(`denom_${d.key}`);
+        if (el) el.value = "0";
+      });
+      document.getElementById("countActionInput").value = "";
+      document.getElementById("countSubmitMsg").textContent = "";
+      recalcCashCounter();
+    }
+
+    async function submitCountCheck() {
+      const sheetId = resolveSheetId();
+      const msgEl = document.getElementById("countSubmitMsg");
+      const btn = document.getElementById("submitCountBtn");
+
+      if (!sheetId) {
+        msgEl.innerHTML = '<span class="warn">معرّف الجدول غير متوفر.</span>';
+        return;
+      }
+
+      const box = document.getElementById("countBoxSelect").value;
+      const { listed, realAmount, diff } = recalcCashCounter();
+      const { counts } = computeCounterBreakdown();
+      const actionTaken = (document.getElementById("countActionInput").value || "").trim();
+
+      const payload = {
+        method: "saveCountCheck",
+        action: "saveCountCheck",
+        e: sheetId,
+        id: sheetId,
+        date: new Date().toISOString(),
+        cashBox: box,
+        listedAmount: Number(listed.toFixed(2)),
+        realAmount: Number(realAmount.toFixed(2)),
+        diff: Number(diff.toFixed(2)),
+        actionTaken: actionTaken || (Math.abs(diff) < 0.005 ? "مطابق" : "قيد المراجعة"),
+        counts: counts
+      };
+
+      btn.disabled = true;
+      msgEl.textContent = "جاري إرسال الجرد إلى CountCheck...";
+
+      try {
+        if (!navigator.onLine && typeof saveRequest === "function") {
+          saveRequest(payload);
+          msgEl.innerHTML = '<span class="ok">تم حفظ الجرد محلياً وسيُرسل عند الاتصال.</span>';
+          return;
+        }
+
+        const res = await fetch(API_BASE_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data && data.ok === false) {
+          throw new Error(data.error || "Save failed");
+        }
+        msgEl.innerHTML = '<span class="ok">تم تسجيل الجرد في تبويب CountCheck بنجاح.</span>';
+      } catch (err) {
+        console.error("CountCheck submit failed:", err);
+        msgEl.innerHTML = `<span class="warn">تعذر الإرسال: ${esc(err.message || err)}</span>`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function onRangeChange() {
+      const val = document.getElementById("daysSelect").value;
+      const box = document.getElementById("customDatesBox");
+      const isCustom = val === "custom";
+      box.classList.toggle("active", isCustom);
+
+      if (isCustom) {
+        const startEl = document.getElementById("startDate");
+        const endEl = document.getElementById("endDate");
+        const today = new Date().toLocaleDateString("en-CA");
+        if (!endEl.value) endEl.value = today;
+        if (!startEl.value) {
+          const d = new Date();
+          d.setDate(d.getDate() - 29);
+          startEl.value = d.toLocaleDateString("en-CA");
+        }
+      }
+      loadOverview();
+    }
+
+    function formatWindowLabel(d) {
+      const mode = d.rangeMode || (Number(d.windowDays) > 0 ? "days" : "all");
+      if (mode === "this_month") return `${d.rangeStart || ""} → ${d.rangeEnd || ""} (هذا الشهر)`;
+      if (mode === "custom") return `${d.rangeStart || "البداية"} → ${d.rangeEnd || "النهاية"} (مخصص)`;
+      const days = Number(d.windowDays);
+      if (!days || days <= 0) return "كل الفترات";
+      return `${d.rangeStart || ""} → ${d.rangeEnd || ""} (${days} يوم)`;
+    }
+
+    function resolveSheetId() {
+      const params = new URLSearchParams(location.search);
+      const fromUrl = (params.get("id") || "").trim();
+      if (fromUrl) {
+        try { localStorage.setItem("phonezone_sheet_id", fromUrl); } catch (_) {}
+        return fromUrl;
+      }
+      if (typeof id !== "undefined" && String(id || "").trim()) {
+        return String(id).trim();
+      }
+      try {
+        for (const key of ["user", "session", "authUser", "phonezone_user"]) {
+          const raw = localStorage.getItem(key);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          const candidate = parsed && (parsed.e || parsed.sheetId || parsed.id);
+          if (candidate && String(candidate).trim().length > 20) return String(candidate).trim();
+        }
+      } catch (_) {}
+      try { return (localStorage.getItem("phonezone_sheet_id") || "").trim(); } catch (_) { return ""; }
+    }
+
+    async function loadOverview() {
+      const sheetId = resolveSheetId();
+      const statusEl = document.getElementById("statusLine");
+
+      if (!sheetId) {
+        $(".loading").hide();
+        statusEl.innerHTML = '<span class="warn">لم يتم العثور على معرّف الجدول (app.js / session / ?id=).</span>';
+        return;
+      }
+
+      const sel = document.getElementById("daysSelect").value;
+      const excl = document.getElementById("excludeNonMerch").checked ? "1" : "0";
+      const qs = new URLSearchParams({ id: sheetId, view: "overview", excludeNonMerch: excl });
+
+      if (sel === "this_month") {
+        qs.set("range", "this_month");
+        qs.set("days", "0");
+      } else if (sel === "custom") {
+        const start = document.getElementById("startDate").value;
+        const end = document.getElementById("endDate").value;
+        qs.set("range", "custom");
+        qs.set("days", "0");
+        if (start) qs.set("start", start);
+        if (end) qs.set("end", end);
+      } else {
+        qs.set("range", "days");
+        qs.set("days", sel);
+      }
+
+      statusEl.textContent = "جاري جلب البيانات...";
+
+      try {
+        const res = await fetch(`${API_BASE_URL}?${qs.toString()}`);
+        const data = await res.json();
+        latestOverview = data;
+        renderOverview(data);
+        recalcCashCounter();
+      } catch (err) {
+        console.error("Failed loading overview:", err);
+        statusEl.innerHTML = '<span class="warn">تعذر تحميل بيانات النظرة العامة.</span>';
+      } finally {
+        $(".loading").hide();
+      }
+    }
+
+    function getStatusCounts(d) {
+      const rm = d.repairMetrics || {};
+      const rawCounts = rm.statusCounts || d.repairStatusCounts || (d.maintenance && d.maintenance.statusCounts);
+      if (rawCounts && typeof rawCounts === "object" && !Array.isArray(rawCounts)) return rawCounts;
+      const tickets = d.repairs || (d.maintenance && d.maintenance.repairs) || [];
+      if (!Array.isArray(tickets) || !tickets.length) return {};
+      return tickets.reduce((acc, t) => {
+        const status = String(t.status || "غير محدد").trim() || "غير محدد";
+        acc[status] = (acc[status] || 0) + 1;
+        return acc;
+      }, {});
+    }
+
+    function sortCategoryTable(key) {
+      if (catSortKey === key) {
+        catSortDir = catSortDir === "asc" ? "desc" : "asc";
+      } else {
+        catSortKey = key;
+        catSortDir = key === "category" ? "asc" : "desc";
+      }
+      renderCategorySalesSummary(latestOverview || {});
+    }
+
+    function updateCategorySortIndicators() {
+      const keys = ["category", "sales", "cost", "profit"];
+      keys.forEach(k => {
+        const el = document.getElementById(`sortInd_${k}`);
+        if (!el) return;
+        if (k === catSortKey) {
+          el.textContent = catSortDir === "asc" ? "▲" : "▼";
+        } else {
+          el.textContent = "";
+        }
+      });
+    }
+
+    function getCategorySummaryRows(d) {
+      const isFiltered = Boolean(d.isFiltered) || Number(d.windowDays) > 0;
+      const direct = d.salesByCategory || (isFiltered ? d.salesByCategoryWindow : d.salesByCategoryAll);
+      const map = {};
+
+      if (direct && typeof direct === "object" && !Array.isArray(direct)) {
+        Object.entries(direct).forEach(([cat, val]) => {
+          if (val && typeof val === "object") {
+            const sales = Number(val.sales ?? val.sell ?? 0) || 0;
+            const cost = Number(val.cost ?? 0) || 0;
+            const profit = Number(val.profit ?? (sales - cost)) || 0;
+            map[cat] = { category: cat, sales, cost, profit };
+          } else {
+            const sales = Number(val) || 0;
+            map[cat] = { category: cat, sales, cost: 0, profit: sales };
+          }
+        });
+      } else {
+        const source = (isFiltered ? d.windowItemStats : d.itemStats) || d.topSelling || [];
+        const list = Array.isArray(source) ? source : Object.values(source || {});
+        list.forEach(item => {
+          const cat = String((item && item.category) || "غير مصنف").trim() || "غير مصنف";
+          const sales = Number(item && item.soldRev) || 0;
+          const cost = Number(item && item.soldCost) || 0;
+          if (!map[cat]) map[cat] = { category: cat, sales: 0, cost: 0, profit: 0 };
+          map[cat].sales += sales;
+          map[cat].cost += cost;
+          map[cat].profit = map[cat].sales - map[cat].cost;
+        });
+      }
+
+      const dir = catSortDir === "asc" ? 1 : -1;
+      return Object.values(map)
+        .filter(r => r.sales !== 0 || r.cost !== 0 || r.profit !== 0)
+        .sort((a, b) => {
+          if (catSortKey === "category") {
+            return a.category.localeCompare(b.category, "ar", { sensitivity: "base" }) * dir;
+          }
+          return ((Number(a[catSortKey]) || 0) - (Number(b[catSortKey]) || 0)) * dir;
+        });
+    }
+
+    function renderCategorySalesSummary(d) {
+      updateCategorySortIndicators();
+      const tbody = document.querySelector("#categorySummaryTbl tbody");
+      const tfoot = document.querySelector("#categorySummaryTbl tfoot");
+      const rows = getCategorySummaryRows(d || {});
+
+      if (!rows.length) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="4" style="color:#6b7280">لا توجد بيانات</td></tr>';
+        if (tfoot) tfoot.innerHTML = "";
+        return;
+      }
+
+      let sumSales = 0;
+      let sumCost = 0;
+      let sumProfit = 0;
+
+      if (tbody) {
+        tbody.innerHTML = rows.map(r => {
+          sumSales += r.sales;
+          sumCost += r.cost;
+          sumProfit += r.profit;
+          const isMaint = r.category.toLowerCase() === "maintenance";
+          const profitCls = r.profit >= 0 ? "ok" : "warn";
+          return `
+            <tr class="${isMaint ? "cat-maint-row" : ""}">
+              <td>${esc(r.category)}</td>
+              <td>${fmt(r.sales)}</td>
+              <td>${fmt(r.cost)}</td>
+              <td class="${profitCls}">${fmt(r.profit)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      if (tfoot) {
+        const totalProfitCls = sumProfit >= 0 ? "ok" : "warn";
+        tfoot.innerHTML = `
+          <tr>
+            <td>المجموع</td>
+            <td>${fmt(sumSales)}</td>
+            <td>${fmt(sumCost)}</td>
+            <td class="${totalProfitCls}">${fmt(sumProfit)}</td>
+          </tr>
+        `;
+      }
+    }
+
+    function renderOverview(d) {
+      const k = d.kpis || {};
+      const isFiltered = Boolean(d.isFiltered) || Number(d.windowDays) > 0;
+      const genAt = d.generatedAt ? new Date(d.generatedAt).toLocaleString("ar-LB") : "الآن";
+      const rangeLabel = formatWindowLabel(d);
+      document.getElementById("statusLine").textContent = `آخر تحديث: ${genAt} | النطاق: ${rangeLabel}`;
+
+      const kpis = [
+        ["إجمالي المبيعات", fmt(isFiltered ? k.salesWindowSell : k.salesTotalSell), `الإجمالي الكلي: ${fmt(k.salesTotalSell)}`],
+        ["مجمل الربح (مبيعات - تكلفة)", fmt(isFiltered ? k.salesWindowProfit : k.salesGrossProfit), `الإجمالي الكلي: ${fmt(k.salesGrossProfit)}`],
+        ["المشتريات (Buy)", fmt(isFiltered ? k.buyWindowTotal : k.buyTotal), `الإجمالي الكلي: ${fmt(k.buyTotal)}`],
+        ["المصاريف (Expense)", fmt(isFiltered ? k.expenseWindowTotal : k.expenseTotal), `الإجمالي الكلي: ${fmt(k.expenseTotal)}`],
+        ["الأصول (Assets)", fmt(isFiltered ? k.assetsWindowTotal : k.assetsTotal), `الإجمالي الكلي: ${fmt(k.assetsTotal)}`],
+        ["قيمة المخزون (تكلفة)", fmt(k.stockCostValue), `سعر مبيع تقديري: ${fmt(k.stockRetailValue)}`],
+        ["الديون المفتوحة", fmt(isFiltered ? k.debtWindowOpen : k.debtOpen), `الإجمالي الكلي: ${fmt(k.debtOpen)}`],
+        ["سجلات الصيانة", isFiltered ? (k.serviceLogsWindowCount || 0) : (k.serviceLogsCount || 0), `عمليات Sales/maintenance: ${(d.repairMetrics && d.repairMetrics.totalTickets) || 0}`]
+      ];
+      document.getElementById("kpiGrid").innerHTML = kpis.map(([l, v, s]) =>
+        `<div class="card" style="margin:0"><div class="kpi-label">${l}</div><div class="kpi-val">${v}</div><div class="kpi-sub">${s}</div></div>`
+      ).join("");
+
+      const boxes = d.cashBoxTotals || { CashDrawer: {}, Wish: {} };
+      const h14Val = (d.summaryH14 !== null && d.summaryH14 !== undefined)
+        ? fmt(d.summaryH14)
+        : (boxes.CashDrawer && boxes.CashDrawer.H14 != null ? fmt(boxes.CashDrawer.H14) : "-");
+
+      const wishEntries = Object.entries(boxes.Wish || {}).filter(([, v]) => v !== null && v !== undefined);
+      const wishHtml = wishEntries.length
+        ? wishEntries.map(([label, val]) => `<b>${esc(label)}:</b> ${fmt(val)}`).join(" | ")
+        : '<span style="color:#6b7280">لا توجد بيانات Wish</span>';
+
+      document.getElementById("cashBoxes").innerHTML = `
+        <div style="margin-bottom:8px;"><span class="box-pill">CashDrawer (H14)</span> <b>${h14Val}</b></div>
+        <div><span class="box-pill">Wish</span> ${wishHtml}</div>
+      `;
+
+      const rm = d.repairMetrics || {};
+      const debtVal = isFiltered ? k.debtWindowOpen : k.debtOpen;
+      const needsSum = (d.needs || []).reduce((s, x) => s + (Number(x.estimated) || 0), 0);
+      document.getElementById("opsSummary").innerHTML = `
+        <div>إيراد الصيانة (Sales / maintenance): <b class="ok">${fmt(rm.deliveredRevenue)}</b> | العمليات: <b>${rm.totalTickets || 0}</b></div>
+        <div style="margin-top:6px;">الديون المفتوحة: <b>${fmt(debtVal)}</b></div>
+        <div style="margin-top:6px;">احتياجات المحل المسجلة: <b>${(d.needs || []).length}</b> بند (تقديري: <b>${fmt(needsSum)}</b>)</div>
+      `;
+
+      const statusEntries = Object.entries(getStatusCounts(d)).sort((a, b) => b[1] - a[1]);
+      document.getElementById("ticketStatusCounts").innerHTML = statusEntries.length
+        ? statusEntries.map(([status, count]) => {
+            const lower = String(status).toLowerCase();
+            const cls = lower.includes("deliver") || lower.includes("مسلم")
+              ? "delivered"
+              : (lower.includes("pend") || lower.includes("wait") || lower.includes("انتظار") ? "pending" : "");
+            return `<span class="status-pill ${cls}">${esc(status)}: <b>${Number(count) || 0}</b></span>`;
+          }).join("")
+        : '<span style="color:#6b7280; font-size:12px;">لا يوجد تفصيل لحالات التذاكر في هذه الفترة</span>';
+
+      renderCategorySalesSummary(d);
+
+      fillTable("topSellingTbl", d.topSelling || [], r => [esc(r.name), r.soldQty, fmt(r.soldRev)]);
+      fillTable("deadStockTbl", d.deadStock || [], r => [esc(r.name), r.stock, fmt(r.tiedValue)]);
+      fillTable("buysTbl", d.recentBuys || [], r => [esc(r.date), esc(r.supplier), esc(r.item), fmt(r.totalCost)]);
+      fillTable("expTbl", d.recentExpenses || [], r => [esc(r.date), esc(r.label), esc(r.category), fmt(r.amount)]);
+      fillTable("assetsTbl", d.assetsList || [], r => [esc(r.name), esc(r.category), fmt(r.value)]);
+
+      const neg = d.negativeStock || [];
+      document.getElementById("stockAlerts").innerHTML = `
+        <div>أصناف بمخزون صفري: <b>${d.zeroStockCount || 0}</b></div>
+        <div class="warn" style="margin-top:6px;">أصناف بمخزون سالب (${neg.length}):</div>
+        ${neg.map(n => `<div>• ${esc(n.name)} (${n.stock})</div>`).join("") || "<div>لا يوجد</div>"}
+      `;
+    }
+
+    function fillTable(id, rows, mapFn) {
+      const tb = document.querySelector(`#${id} tbody`);
+      const colCount = document.querySelectorAll(`#${id} thead th`).length || 4;
+      tb.innerHTML = rows.length
+        ? rows.map(r => `<tr>${mapFn(r).map(c => `<td>${c}</td>`).join("")}</tr>`).join("")
+        : `<tr><td colspan="${colCount}" style="color:#6b7280">لا توجد بيانات</td></tr>`;
+    }
+
+    $(document).ready(function () {
+      initDenomGrid();
+      recalcCashCounter();
+      if (typeof checkData === "function") checkData();
+      loadOverview();
+    });
+  </script>
+</body>
+</html>
